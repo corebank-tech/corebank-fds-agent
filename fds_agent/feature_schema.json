@@ -1,0 +1,66 @@
+{
+  "featureVersion": "p6-behavior-v1",
+  "scope": "one validated behavior flow for a customer initiated internal immediate transfer",
+  "modelInputOrder": [
+    "backCount",
+    "amountRevisionCount",
+    "confirmActiveSeconds",
+    "recipientConfirmSeconds",
+    "totalFlowSeconds"
+  ],
+  "features": [
+    {
+      "name": "backCount",
+      "order": 0,
+      "type": "integer|null",
+      "unit": "completed returns",
+      "calculation": "Count STEP_BACK events that return from confirmation to input in the validated flow.",
+      "missing": "Use 0 for a complete flow with no STEP_BACK; null if the flow is unavailable or incomplete."
+    },
+    {
+      "name": "amountRevisionCount",
+      "order": 1,
+      "type": "integer|null",
+      "unit": "completed revisions",
+      "calculation": "Count AMOUNT_EDITED events after the first confirmed amount; initial entry and consecutive keystrokes do not count.",
+      "missing": "Use 0 for a complete flow with no AMOUNT_EDITED; null if the flow is unavailable or incomplete."
+    },
+    {
+      "name": "confirmActiveSeconds",
+      "order": 2,
+      "type": "integer|null",
+      "unit": "seconds",
+      "calculation": "FE sums all visible CONFIRM_ENTER-to-CONFIRM_LEAVE performance.now() durations in milliseconds, closing on hidden and reopening on visible; floor(sumMilliseconds / 1000) once at the end. The submitted final value must be 0..1800 and is validated by BE. occurredAt differences never replace it.",
+      "missing": "null when omitted from the SUBMIT_REQUESTED final batch or when the flow is unavailable; do not infer 0 or 60. A final-batch omission is fixed as unknown."
+    },
+    {
+      "name": "recipientConfirmSeconds",
+      "order": 3,
+      "type": "integer|null",
+      "unit": "seconds",
+      "calculation": "floor((RECIPIENT_CONFIRMED.occurredAt - TRANSFER_ENTER.occurredAt) / 1000 milliseconds) for the validated flow; nonnegative wall-clock reference duration.",
+      "missing": "null if either endpoint is missing or invalid; never replace with 0."
+    },
+    {
+      "name": "totalFlowSeconds",
+      "order": 4,
+      "type": "integer|null",
+      "unit": "seconds",
+      "calculation": "floor((SUBMIT_REQUESTED.occurredAt - TRANSFER_ENTER.occurredAt) / 1000 milliseconds) for the validated flow; nonnegative wall-clock reference duration.",
+      "missing": "null if either endpoint is missing or invalid; never replace with 0."
+    }
+  ],
+  "derivedPolicySignal": {
+    "name": "hesitationWarning",
+    "type": "boolean",
+    "calculation": "true only when at least two confirmed conditions hold: backCount >= 1, amountRevisionCount >= 2, confirmActiveSeconds >= 60. A missing condition is unknown, not true. Missing flow cannot establish hesitation."
+  },
+  "modelOutput": {
+    "name": "behaviorRiskScore",
+    "type": "number|null",
+    "unit": "model score, not a fraud probability",
+    "availability": "null until a versioned model computes it; it is neither a model input nor a standalone reason to HELD"
+  },
+  "modelMissingValueEncoding": "Unresolved: preserve null in this contract; training and inference must publish one matching encoding before a model is used.",
+  "policyIndependence": "Spring Boot A/B evaluates without a Python model score or synchronous Python call in hook C."
+}

@@ -1,0 +1,31 @@
+{
+  "caseId": "C01",
+  "scenarioPrototype": "normal_single_transfer",
+  "featureVersion": "p6-behavior-v1",
+  "syntheticSeed": null,
+  "rawBehavior": {
+    "flowId": "00000000-0000-4000-8000-000000000001",
+    "finalBatch": {
+      "events": [
+        {"flowId": "00000000-0000-4000-8000-000000000001", "seqNo": 1, "eventType": "TRANSFER_ENTER", "occurredAt": "2026-11-03T12:59:00.000+09:00", "step": "D-01"},
+        {"flowId": "00000000-0000-4000-8000-000000000001", "seqNo": 2, "eventType": "RECIPIENT_CONFIRMED", "occurredAt": "2026-11-03T12:59:10.000+09:00", "step": "D-01"},
+        {"flowId": "00000000-0000-4000-8000-000000000001", "seqNo": 3, "eventType": "CONFIRM_ENTER", "occurredAt": "2026-11-03T12:59:20.000+09:00", "step": "D-02"},
+        {"flowId": "00000000-0000-4000-8000-000000000001", "seqNo": 4, "eventType": "CONFIRM_LEAVE", "occurredAt": "2026-11-03T12:59:30.000+09:00", "step": "D-02"},
+        {"flowId": "00000000-0000-4000-8000-000000000001", "seqNo": 5, "eventType": "SUBMIT_REQUESTED", "occurredAt": "2026-11-03T12:59:40.000+09:00", "step": "D-02"}
+      ],
+      "confirmActiveSeconds": 10
+    },
+    "visibleConfirmIntervalsMs": [10000]
+  },
+  "expectedFeatures": {"backCount": 0, "amountRevisionCount": 0, "confirmActiveSeconds": 10, "recipientConfirmSeconds": 10, "totalFlowSeconds": 40},
+  "policyInput": {
+    "customerId": "C1",
+    "recipientToken": "R1",
+    "committedSuccesses": [],
+    "currentUnexecutedRequest": {"sourceToken": "A1", "amountWon": 500000, "requestedAt": "2026-11-03T13:00:00.000+09:00"},
+    "queryAt": "2026-11-03T13:00:00.100+09:00",
+    "hasSucceededBeforeFirstInWindow": false
+  },
+  "expectedPolicy": {"sinceInclusive": "2026-11-03T12:50:00.000+09:00", "endTimeUpperBound": null, "committedSuccessCount": 0, "currentRequestAdditions": 1, "count10m": 1, "amount10mWon": 500000, "hesitationWarning": false, "hesitationInWindow": false, "newRecipientAtWindowStart": true, "A": false, "B": false, "decision": "CONTINUE"},
+  "behaviorModelLabel": {"value": 0, "meaning": "ordinary scripted behavior", "reason": "Single transfer with no return or amount revision and a short visible confirmation; this synthetic label is a scenario annotation, not a fraud verdict."}
+}

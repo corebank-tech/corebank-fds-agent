@@ -1,0 +1,39 @@
+{
+  "caseId": "C11",
+  "scenarioPrototype": "repeated_transfer_with_manual_reconsideration_and_late_committed_success",
+  "featureVersion": "p6-behavior-v1",
+  "syntheticSeed": null,
+  "rawBehavior": {
+    "flowId": "00000000-0000-4000-8000-000000000002",
+    "finalBatch": {
+      "events": [
+        {"flowId": "00000000-0000-4000-8000-000000000002", "seqNo": 1, "eventType": "TRANSFER_ENTER", "occurredAt": "2026-11-03T12:59:00.000+09:00", "step": "D-01"},
+        {"flowId": "00000000-0000-4000-8000-000000000002", "seqNo": 2, "eventType": "RECIPIENT_CONFIRMED", "occurredAt": "2026-11-03T12:59:10.000+09:00", "step": "D-01"},
+        {"flowId": "00000000-0000-4000-8000-000000000002", "seqNo": 3, "eventType": "CONFIRM_ENTER", "occurredAt": "2026-11-03T12:59:20.000+09:00", "step": "D-02"},
+        {"flowId": "00000000-0000-4000-8000-000000000002", "seqNo": 4, "eventType": "CONFIRM_LEAVE", "occurredAt": "2026-11-03T12:59:25.000+09:00", "step": "D-02"},
+        {"flowId": "00000000-0000-4000-8000-000000000002", "seqNo": 5, "eventType": "STEP_BACK", "occurredAt": "2026-11-03T12:59:26.000+09:00", "step": "D-01"},
+        {"flowId": "00000000-0000-4000-8000-000000000002", "seqNo": 6, "eventType": "AMOUNT_EDITED", "occurredAt": "2026-11-03T12:59:30.000+09:00", "step": "D-01"},
+        {"flowId": "00000000-0000-4000-8000-000000000002", "seqNo": 7, "eventType": "AMOUNT_EDITED", "occurredAt": "2026-11-03T12:59:35.000+09:00", "step": "D-01"},
+        {"flowId": "00000000-0000-4000-8000-000000000002", "seqNo": 8, "eventType": "CONFIRM_ENTER", "occurredAt": "2026-11-03T12:59:40.000+09:00", "step": "D-02"},
+        {"flowId": "00000000-0000-4000-8000-000000000002", "seqNo": 9, "eventType": "CONFIRM_LEAVE", "occurredAt": "2026-11-03T12:59:47.000+09:00", "step": "D-02"},
+        {"flowId": "00000000-0000-4000-8000-000000000002", "seqNo": 10, "eventType": "SUBMIT_REQUESTED", "occurredAt": "2026-11-03T12:59:50.000+09:00", "step": "D-02"}
+      ],
+      "confirmActiveSeconds": 10
+    },
+    "visibleConfirmIntervalsMs": [4200, 5800]
+  },
+  "expectedFeatures": {"backCount": 1, "amountRevisionCount": 2, "confirmActiveSeconds": 10, "recipientConfirmSeconds": 10, "totalFlowSeconds": 50},
+  "policyInput": {
+    "customerId": "C1",
+    "recipientToken": "R1",
+    "committedSuccesses": [
+      {"refId": "S-C11-1", "sourceToken": "A1", "recipientToken": "R1", "type": "IMMEDIATE", "amountWon": 500000, "transferredAt": "2026-11-03T12:57:00.000+09:00", "invalidatedAt": null, "linkedHesitation": false},
+      {"refId": "S-C11-2", "sourceToken": "A1", "recipientToken": "R1", "type": "IMMEDIATE", "amountWon": 500000, "transferredAt": "2026-11-03T13:00:00.080+09:00", "invalidatedAt": null, "linkedHesitation": false}
+    ],
+    "currentUnexecutedRequest": {"sourceToken": "A1", "amountWon": 500000, "requestedAt": "2026-11-03T13:00:00.000+09:00"},
+    "queryAt": "2026-11-03T13:00:00.100+09:00",
+    "hasSucceededBeforeFirstInWindow": false
+  },
+  "expectedPolicy": {"sinceInclusive": "2026-11-03T12:50:00.000+09:00", "endTimeUpperBound": null, "committedSuccessCount": 2, "currentRequestAdditions": 1, "count10m": 3, "amount10mWon": 1500000, "hesitationWarning": true, "hesitationInWindow": true, "newRecipientAtWindowStart": true, "A": true, "B": false, "decision": "HOLD(A)"},
+  "behaviorModelLabel": {"value": 1, "meaning": "scripted suspicious behavior", "reason": "Scenario script includes a return to input and two deliberate completed amount revisions after recipient verification. The label describes the authored behavior pattern, not a fraud probability or a universal two-of-three labeling formula."}
+}
