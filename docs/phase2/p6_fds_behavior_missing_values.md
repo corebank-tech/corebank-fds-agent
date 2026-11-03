@@ -41,4 +41,4 @@
 - 같은 `feature_schema.json` 버전·열 순서·설정으로 학습과 추론의 입력 배열을 대조한다. 피처 수나 순서가 다르면 점수 계산을 거부한다.
 - 모델이 없거나 추론이 실패해도 정책 B가 모델 없이 성립하는 [C05·C23](../../fds_agent/docs/reference/p6_fds_policy_cases.md#행동연결오류-사례) 결과를 유지한다.
 
-현재 [feature_schema.json](../../fds_agent/feature_schema.json)에는 모델 입력 인코딩이 아직 미확정으로 적혀 있다. 이 문서의 선택을 반영할 때 해당 필드와 재현 설정을 함께 갱신해야 한다. 정본 문서와 작업용 복사본의 커밋 차이는 임의로 합치지 않는다.
+이 결정을 [feature_schema.json](../../fds_agent/feature_schema.json)의 `modelMissingValueEncoding`에 반영했다. 생성기·학습·추론을 구현할 때 이 필드와 동일한 변환 규칙을 적용하고, 학습 설정에도 기록한다. 정본 문서와 작업용 복사본의 커밋 차이는 임의로 합치지 않는다.

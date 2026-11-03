@@ -61,6 +61,18 @@
     "unit": "model score, not a fraud probability",
     "availability": "null until a versioned model computes it; it is neither a model input nor a standalone reason to HELD"
   },
-  "modelMissingValueEncoding": "Unresolved: preserve null in this contract; training and inference must publish one matching encoding before a model is used.",
+  "modelMissingValueEncoding": {
+    "jsonMissingValue": null,
+    "csvMissingField": "",
+    "pandasReadCsv": {"keep_default_na": false, "na_values": [""]},
+    "pandasNumericConversionErrors": "raise",
+    "modelMissingValue": "numpy.nan",
+    "inferenceNullTo": "numpy.nan",
+    "xgboostMissingParameter": "numpy.nan",
+    "imputation": "none",
+    "zeroIsMissing": false,
+    "featureOrder": "modelInputOrder",
+    "unavailableFlow": "Do not score an absent flow or an invalid feature vector; behaviorRiskScore is unavailable. Server policy B remains independent."
+  },
   "policyIndependence": "Spring Boot A/B evaluates without a Python model score or synchronous Python call in hook C."
 }
