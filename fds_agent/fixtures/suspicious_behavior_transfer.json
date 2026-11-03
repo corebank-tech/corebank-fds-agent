@@ -5,6 +5,10 @@
   "syntheticSeed": null,
   "rawBehavior": {
     "flowId": "00000000-0000-4000-8000-000000000002",
+    "serverReceipt": {
+      "firstReceivedAt": "2026-11-03T12:59:55.000+09:00",
+      "finalBatchReceivedAt": "2026-11-03T12:59:55.000+09:00"
+    },
     "finalBatch": {
       "events": [
         {"flowId": "00000000-0000-4000-8000-000000000002", "seqNo": 1, "eventType": "TRANSFER_ENTER", "occurredAt": "2026-11-03T12:59:00.000+09:00", "step": "D-01"},
