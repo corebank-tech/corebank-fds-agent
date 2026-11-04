@@ -2,7 +2,7 @@
 
 ## 범위와 계약
 
-이 데이터는 합성 행동 시나리오를 구분하는 후속 모델 작업을 위한 입력이다. 정책 A/B의 정본은 corebank-server의 `docs/phase2/p6_fds_policy_cases.md`이며, 이 저장소의 [참고 복사본](../reference/p6_fds_policy_cases.md)은 정본과 해시를 대조해 사용한다. [피처 명세](../../fds_agent/feature_schema.json)의 `p6-behavior-v1` 순서·단위·결측 처리와 [결측값 결정](./p6_fds_behavior_missing_values.md)을 따른다. #894의 [고정 사건](../../fds_agent/fixtures/) 세 개는 수정하지 않는다.
+이 데이터는 합성 행동 시나리오를 구분하는 후속 모델 작업을 위한 입력이다. 정책 A/B의 정본은 corebank-server의 `docs/phase2/p6_fds_policy_cases.md`이며, 이 저장소의 [참고 복사본](../reference/p6_fds_policy_cases.md)은 정본과 해시를 대조해 사용한다. [피처 명세](../../fds_agent/feature_schema.json)의 `p6-behavior-v1` 순서·단위·결측 처리와 [결측값 결정](./p6_fds_behavior_fixture_rationale.md#결측값-처리-결정-전문)을 따른다. #894의 [고정 사건](../../fds_agent/fixtures/) 세 개는 수정하지 않는다.
 
 정책 판정은 현재 요청과 커밋된 거래 이력 및 현재·과거 행동 연결을 함께 본다. 행동 모델 라벨은 **현재 flow에 작성한 행동 시나리오**를 뜻한다. C04의 과거 망설임으로 현재 요청이 `HOLD(A)`여도 현재 행동 라벨은 0이다. C05·C18의 `HOLD(B)`도 라벨 1로 자동 변환하지 않는다. 서버 오류, 이벤트 재전송, 스위치 off는 학습 사건이 아니라 서버·API 테스트 대상이다. 이 데이터의 점수·평가 결과는 실제 사기 확률이나 탐지 성능이 아니다.
 
