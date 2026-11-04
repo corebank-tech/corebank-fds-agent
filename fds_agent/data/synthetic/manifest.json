@@ -1,0 +1,149 @@
+{
+  "configVersion": "p6-synthetic-v1",
+  "featureVersion": "p6-behavior-v1",
+  "seed": 895,
+  "targetRows": 300,
+  "actualRows": 300,
+  "splitCounts": {
+    "test": 100,
+    "train": 120,
+    "validation": 80
+  },
+  "behaviorLabelCounts": {
+    "0": 160,
+    "1": 140
+  },
+  "policyDecisionCounts": {
+    "CONTINUE": 200,
+    "HOLD(A)": 60,
+    "HOLD(B)": 40
+  },
+  "prototypeCounts": [
+    {
+      "id": "normal_single_transfer",
+      "split": "train",
+      "category": "ordinary",
+      "label": 0,
+      "count": 20
+    },
+    {
+      "id": "repeated_transfer_with_manual_reconsideration_and_late_committed_success",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 20
+    },
+    {
+      "id": "repeated_transfer_without_behavioral_hesitation",
+      "split": "train",
+      "category": "repeat_no_hesitation",
+      "label": 0,
+      "count": 20
+    },
+    {
+      "id": "normal_long_confirmation",
+      "split": "train",
+      "category": "ordinary",
+      "label": 0,
+      "count": 20
+    },
+    {
+      "id": "scripted_repeated_revisions",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 20
+    },
+    {
+      "id": "scripted_fast_amount_revisions",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 20
+    },
+    {
+      "id": "legitimate_amount_correction",
+      "split": "validation",
+      "category": "ordinary",
+      "label": 0,
+      "count": 20
+    },
+    {
+      "id": "normal_hidden_confirmation",
+      "split": "validation",
+      "category": "ordinary",
+      "label": 0,
+      "count": 20
+    },
+    {
+      "id": "scripted_step_oscillation",
+      "split": "validation",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 20
+    },
+    {
+      "id": "scripted_return_long_confirmation",
+      "split": "validation",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 20
+    },
+    {
+      "id": "normal_current_with_prior_hesitation",
+      "split": "test",
+      "category": "ordinary",
+      "label": 0,
+      "count": 20
+    },
+    {
+      "id": "normal_familiar_split_transfer",
+      "split": "test",
+      "category": "repeat_no_hesitation",
+      "label": 0,
+      "count": 20
+    },
+    {
+      "id": "normal_missing_active_seconds",
+      "split": "test",
+      "category": "ordinary",
+      "label": 0,
+      "count": 20
+    },
+    {
+      "id": "scripted_missing_active_seconds",
+      "split": "test",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 20
+    },
+    {
+      "id": "scripted_fast_revisions_after_return",
+      "split": "test",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 20
+    }
+  ],
+  "modelInputOrder": [
+    "backCount",
+    "amountRevisionCount",
+    "confirmActiveSeconds",
+    "recipientConfirmSeconds",
+    "totalFlowSeconds"
+  ],
+  "configSha256": "18003a4d1bf2c777c86349f01d07c55def29a44884612f2ad90998689035ab69",
+  "featureSchemaSha256": "ab7f4e85c35de026829d1c86a1f299e85800947145fe439e20bd313fc9894458",
+  "fixedFixtureSha256": {
+    "normal_transfer.json": "e7351dc4fce2a6804148efe96f85e713b7793334a73fab70bda7663dc10afc80",
+    "suspicious_behavior_transfer.json": "f85900bbef051ec748ea4b1bc6004fd5063f38d98f7f23f3a873661fa2eacae3",
+    "repeated_without_hesitation_transfer.json": "bed527d5f33347fed89c5e91b8be7559a46f4a88b946b4bc0bcea3a30a783b34"
+  },
+  "outputSha256": {
+    "generation_config.json": "18003a4d1bf2c777c86349f01d07c55def29a44884612f2ad90998689035ab69",
+    "cases.jsonl": "6a2867985a15338e9d88d029efbcc300a7770717f1ee297ca5405bbfaf65c667",
+    "features_train.csv": "be99ab69f185440bbb1287ede57351fe47627436d0a193746a88365b37bc3c36",
+    "features_validation.csv": "3f8b63f949a6824d949d3227f591c058b4b685be30c5ff38e0a72ebac578b0d6",
+    "features_test.csv": "ea3c3f46bc3454b547e386fb4bafcdf512c19bafae481497fd25a574691b2ab8"
+  }
+}
