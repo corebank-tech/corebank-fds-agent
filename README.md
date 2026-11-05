@@ -46,3 +46,15 @@ Python 3.11 이상에서 표준 라이브러리만으로 사건 JSONL과 flow별
 ```
 
 `fds_agent/data/improvement_v1/`의 `baseline/`, `experiment1/`, `experiment2/`에 단계별 생성 JSONL·CSV·매니페스트·모델·설정·평가를 저장하고, 상위 `comparison.json`에 같은 새 검증·시험셋의 비교 수치를 기록한다.
+
+## 1만 건 행동 원형 확장 비교
+
+[사전 계획](docs/phase2/p6_fds_10k_comparison_plan.md)과 [재현·결과 문서](docs/phase2/p6_fds_10k_comparison_reproduction.md)에 원형별 배분, 공통 평가셋, 해시와 실측 지표를 기록했다. 각 모델에 학습 8,000건·검증 1,000건·시험 1,000건을 사용한다.
+
+```powershell
+.venv/Scripts/python.exe -m pip install -r requirements-model.txt
+.venv/Scripts/python.exe -m fds_agent.scale_10k --config fds_agent/scale_10k_config.json --output fds_agent/data/scale_10k_v1
+.venv/Scripts/python.exe -m unittest discover -s tests -v
+```
+
+출력 폴더의 `baseline/`과 `expanded/`에 각각 JSONL·CSV·모델·설정·평가가 있으며 상위 `comparison.json`과 `performance.json`에 비교 결과와 자원 측정값이 있다. 실행기는 기존 출력 덮어쓰기를 거부한다. 합성 데이터 분류 성능을 실제 사기 탐지 성능으로 해석하지 않는다.

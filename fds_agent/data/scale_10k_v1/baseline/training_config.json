@@ -1,0 +1,190 @@
+{
+  "arm": "baseline",
+  "scaleConfigSha256": "211a8ff4ca8b3bac2ae451caced348e95640c88fc3a627801b31e90a608cacaf",
+  "generationConfigSha256": "826e5d6132178238b159975cce91ae500da91d3b77f38d4f98041ed20536ef52",
+  "dataManifestSha256": "28b70c5d303acb85064194e7f7ea185eb4d507a1fea955ed6449708d3cac3ce5",
+  "modelSha256": "65102ea2151c0e1c698788d86301ce8194faf95b3bbdf37053f08eef792d427c",
+  "seed": 8970,
+  "modelSeed": 896,
+  "splitCounts": {
+    "test": 1000,
+    "train": 8000,
+    "validation": 1000
+  },
+  "prototypeCounts": [
+    {
+      "id": "normal_single_transfer",
+      "split": "train",
+      "category": "ordinary",
+      "label": 0,
+      "count": 1334
+    },
+    {
+      "id": "repeated_transfer_with_manual_reconsideration_and_late_committed_success",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 1334
+    },
+    {
+      "id": "repeated_transfer_without_behavioral_hesitation",
+      "split": "train",
+      "category": "repeat_no_hesitation",
+      "label": 0,
+      "count": 1333
+    },
+    {
+      "id": "normal_long_confirmation",
+      "split": "train",
+      "category": "ordinary",
+      "label": 0,
+      "count": 1333
+    },
+    {
+      "id": "scripted_repeated_revisions",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 1333
+    },
+    {
+      "id": "scripted_fast_amount_revisions",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 1333
+    },
+    {
+      "id": "scale_val_normal_correction",
+      "split": "validation",
+      "category": "ordinary",
+      "label": 0,
+      "count": 250
+    },
+    {
+      "id": "scale_val_scripted_correction",
+      "split": "validation",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 250
+    },
+    {
+      "id": "scale_val_normal_long_review",
+      "split": "validation",
+      "category": "ordinary",
+      "label": 0,
+      "count": 250
+    },
+    {
+      "id": "scale_val_scripted_long_review",
+      "split": "validation",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 250
+    },
+    {
+      "id": "scale_test_normal_correction",
+      "split": "test",
+      "category": "ordinary",
+      "label": 0,
+      "count": 125
+    },
+    {
+      "id": "scale_test_scripted_correction",
+      "split": "test",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 125
+    },
+    {
+      "id": "scale_test_normal_long_review",
+      "split": "test",
+      "category": "ordinary",
+      "label": 0,
+      "count": 125
+    },
+    {
+      "id": "scale_test_scripted_long_review",
+      "split": "test",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 125
+    },
+    {
+      "id": "scale_test_normal_hidden",
+      "split": "test",
+      "category": "ordinary",
+      "label": 0,
+      "count": 125
+    },
+    {
+      "id": "scale_test_scripted_multi_revision",
+      "split": "test",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 125
+    },
+    {
+      "id": "scale_test_normal_missing_active",
+      "split": "test",
+      "category": "ordinary",
+      "label": 0,
+      "count": 125
+    },
+    {
+      "id": "scale_test_scripted_missing_active",
+      "split": "test",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 125
+    }
+  ],
+  "featureVersion": "p6-behavior-v1",
+  "featureOrder": [
+    "backCount",
+    "amountRevisionCount",
+    "confirmActiveSeconds",
+    "recipientConfirmSeconds",
+    "totalFlowSeconds"
+  ],
+  "missing": {
+    "jsonMissingValue": null,
+    "csvMissingField": "",
+    "pandasReadCsv": {
+      "keep_default_na": false,
+      "na_values": [
+        ""
+      ]
+    },
+    "pandasNumericConversionErrors": "raise",
+    "modelMissingValue": "numpy.nan",
+    "inferenceNullTo": "numpy.nan",
+    "xgboostMissingParameter": "numpy.nan",
+    "imputation": "none",
+    "zeroIsMissing": false,
+    "featureOrder": "modelInputOrder",
+    "unavailableFlow": "Do not score an absent flow or an invalid feature vector; behaviorRiskScore is unavailable. Server policy B remains independent."
+  },
+  "modelParams": {
+    "max_depth": 2,
+    "min_child_weight": 1,
+    "reg_lambda": 1,
+    "learning_rate": 0.1,
+    "n_estimators": 40,
+    "objective": "binary:logistic",
+    "eval_metric": "logloss",
+    "missing": "numpy.nan",
+    "tree_method": "hist",
+    "n_jobs": 1,
+    "subsample": 1,
+    "colsample_bytree": 1
+  },
+  "threshold": 0.5,
+  "versions": {
+    "python": "3.11.7",
+    "numpy": "2.4.6",
+    "pandas": "3.1.0",
+    "scikitLearn": "1.9.1",
+    "xgboost": "3.2.0"
+  }
+}

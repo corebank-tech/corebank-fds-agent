@@ -1,0 +1,455 @@
+{
+  "arm": "expanded",
+  "train": {
+    "metrics": {
+      "count": 8000,
+      "threshold": 0.5,
+      "confusionMatrix": {
+        "tn": 4000,
+        "fp": 0,
+        "fn": 0,
+        "tp": 4000
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "falsePositiveRate": 0.0,
+      "prAuc": 1.0
+    },
+    "byPrototype": [
+      {
+        "prototype": "normal_long_confirmation",
+        "count": 667,
+        "label": 0,
+        "meanScore": 0.009336695075035095,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "normal_long_single_reconsideration",
+        "count": 666,
+        "label": 0,
+        "meanScore": 0.009260393679141998,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "normal_multiple_review_corrections",
+        "count": 666,
+        "label": 0,
+        "meanScore": 0.009260393679141998,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "normal_review_then_correct_twice",
+        "count": 667,
+        "label": 0,
+        "meanScore": 0.009260393679141998,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "normal_single_transfer",
+        "count": 667,
+        "label": 0,
+        "meanScore": 0.009389893151819706,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "repeated_transfer_with_manual_reconsideration_and_late_committed_success",
+        "count": 667,
+        "label": 1,
+        "meanScore": 0.9909191131591797,
+        "predictedPositive": 667,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "repeated_transfer_without_behavioral_hesitation",
+        "count": 667,
+        "label": 0,
+        "meanScore": 0.009389893151819706,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scripted_fast_amount_revisions",
+        "count": 667,
+        "label": 1,
+        "meanScore": 0.9909191131591797,
+        "predictedPositive": 667,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scripted_fast_multi_visit_revisions",
+        "count": 666,
+        "label": 1,
+        "meanScore": 0.9909191131591797,
+        "predictedPositive": 666,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scripted_long_return_revision",
+        "count": 666,
+        "label": 1,
+        "meanScore": 0.9909191131591797,
+        "predictedPositive": 666,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scripted_rapid_double_correction",
+        "count": 667,
+        "label": 1,
+        "meanScore": 0.9909191131591797,
+        "predictedPositive": 667,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scripted_repeated_revisions",
+        "count": 667,
+        "label": 1,
+        "meanScore": 0.9909191131591797,
+        "predictedPositive": 667,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      }
+    ],
+    "errors": []
+  },
+  "validation": {
+    "metrics": {
+      "count": 1000,
+      "threshold": 0.5,
+      "confusionMatrix": {
+        "tn": 500,
+        "fp": 0,
+        "fn": 0,
+        "tp": 500
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "falsePositiveRate": 0.0,
+      "prAuc": 1.0
+    },
+    "byPrototype": [
+      {
+        "prototype": "scale_val_normal_correction",
+        "count": 250,
+        "label": 0,
+        "meanScore": 0.009260393679141998,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scale_val_normal_long_review",
+        "count": 250,
+        "label": 0,
+        "meanScore": 0.009260393679141998,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scale_val_scripted_correction",
+        "count": 250,
+        "label": 1,
+        "meanScore": 0.9909191131591797,
+        "predictedPositive": 250,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scale_val_scripted_long_review",
+        "count": 250,
+        "label": 1,
+        "meanScore": 0.9909191131591797,
+        "predictedPositive": 250,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      }
+    ],
+    "errors": []
+  },
+  "test": {
+    "metrics": {
+      "count": 1000,
+      "threshold": 0.5,
+      "confusionMatrix": {
+        "tn": 500,
+        "fp": 0,
+        "fn": 0,
+        "tp": 500
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "falsePositiveRate": 0.0,
+      "prAuc": 1.0
+    },
+    "byPrototype": [
+      {
+        "prototype": "scale_test_normal_correction",
+        "count": 125,
+        "label": 0,
+        "meanScore": 0.009260394610464573,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scale_test_normal_hidden",
+        "count": 125,
+        "label": 0,
+        "meanScore": 0.00934120174497366,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scale_test_normal_long_review",
+        "count": 125,
+        "label": 0,
+        "meanScore": 0.009260394610464573,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scale_test_normal_missing_active",
+        "count": 125,
+        "label": 0,
+        "meanScore": 0.009260394610464573,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scale_test_scripted_correction",
+        "count": 125,
+        "label": 1,
+        "meanScore": 0.9909191727638245,
+        "predictedPositive": 125,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scale_test_scripted_long_review",
+        "count": 125,
+        "label": 1,
+        "meanScore": 0.9909191727638245,
+        "predictedPositive": 125,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scale_test_scripted_missing_active",
+        "count": 125,
+        "label": 1,
+        "meanScore": 0.9909191727638245,
+        "predictedPositive": 125,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scale_test_scripted_multi_revision",
+        "count": 125,
+        "label": 1,
+        "meanScore": 0.9909191727638245,
+        "predictedPositive": 125,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      }
+    ],
+    "errors": []
+  },
+  "diversity": {
+    "train": {
+      "overall": {
+        "rows": 8000,
+        "uniqueFeatureVectors": 222,
+        "duplicateRows": 7778,
+        "duplicateRate": 0.97225
+      },
+      "byPrototype": {
+        "normal_long_confirmation": {
+          "rows": 667,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 647,
+          "duplicateRate": 0.9700149925037481
+        },
+        "normal_long_single_reconsideration": {
+          "rows": 666,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 646,
+          "duplicateRate": 0.96996996996997
+        },
+        "normal_multiple_review_corrections": {
+          "rows": 666,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 646,
+          "duplicateRate": 0.96996996996997
+        },
+        "normal_review_then_correct_twice": {
+          "rows": 667,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 647,
+          "duplicateRate": 0.9700149925037481
+        },
+        "normal_single_transfer": {
+          "rows": 667,
+          "uniqueFeatureVectors": 21,
+          "duplicateRows": 646,
+          "duplicateRate": 0.9685157421289355
+        },
+        "repeated_transfer_with_manual_reconsideration_and_late_committed_success": {
+          "rows": 667,
+          "uniqueFeatureVectors": 21,
+          "duplicateRows": 646,
+          "duplicateRate": 0.9685157421289355
+        },
+        "repeated_transfer_without_behavioral_hesitation": {
+          "rows": 667,
+          "uniqueFeatureVectors": 21,
+          "duplicateRows": 646,
+          "duplicateRate": 0.9685157421289355
+        },
+        "scripted_fast_amount_revisions": {
+          "rows": 667,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 647,
+          "duplicateRate": 0.9700149925037481
+        },
+        "scripted_fast_multi_visit_revisions": {
+          "rows": 666,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 646,
+          "duplicateRate": 0.96996996996997
+        },
+        "scripted_long_return_revision": {
+          "rows": 666,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 646,
+          "duplicateRate": 0.96996996996997
+        },
+        "scripted_rapid_double_correction": {
+          "rows": 667,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 647,
+          "duplicateRate": 0.9700149925037481
+        },
+        "scripted_repeated_revisions": {
+          "rows": 667,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 647,
+          "duplicateRate": 0.9700149925037481
+        }
+      }
+    },
+    "validation": {
+      "overall": {
+        "rows": 1000,
+        "uniqueFeatureVectors": 80,
+        "duplicateRows": 920,
+        "duplicateRate": 0.92
+      },
+      "byPrototype": {
+        "scale_val_normal_correction": {
+          "rows": 250,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 230,
+          "duplicateRate": 0.92
+        },
+        "scale_val_normal_long_review": {
+          "rows": 250,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 230,
+          "duplicateRate": 0.92
+        },
+        "scale_val_scripted_correction": {
+          "rows": 250,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 230,
+          "duplicateRate": 0.92
+        },
+        "scale_val_scripted_long_review": {
+          "rows": 250,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 230,
+          "duplicateRate": 0.92
+        }
+      }
+    },
+    "test": {
+      "overall": {
+        "rows": 1000,
+        "uniqueFeatureVectors": 227,
+        "duplicateRows": 773,
+        "duplicateRate": 0.773
+      },
+      "byPrototype": {
+        "scale_test_normal_correction": {
+          "rows": 125,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 105,
+          "duplicateRate": 0.84
+        },
+        "scale_test_normal_hidden": {
+          "rows": 125,
+          "uniqueFeatureVectors": 69,
+          "duplicateRows": 56,
+          "duplicateRate": 0.448
+        },
+        "scale_test_normal_long_review": {
+          "rows": 125,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 105,
+          "duplicateRate": 0.84
+        },
+        "scale_test_normal_missing_active": {
+          "rows": 125,
+          "uniqueFeatureVectors": 29,
+          "duplicateRows": 96,
+          "duplicateRate": 0.768
+        },
+        "scale_test_scripted_correction": {
+          "rows": 125,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 105,
+          "duplicateRate": 0.84
+        },
+        "scale_test_scripted_long_review": {
+          "rows": 125,
+          "uniqueFeatureVectors": 19,
+          "duplicateRows": 106,
+          "duplicateRate": 0.848
+        },
+        "scale_test_scripted_missing_active": {
+          "rows": 125,
+          "uniqueFeatureVectors": 30,
+          "duplicateRows": 95,
+          "duplicateRate": 0.76
+        },
+        "scale_test_scripted_multi_revision": {
+          "rows": 125,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 105,
+          "duplicateRate": 0.84
+        }
+      }
+    }
+  }
+}

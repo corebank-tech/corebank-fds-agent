@@ -1,0 +1,212 @@
+{
+  "configVersion": "p6-scale-10k-v1-expanded",
+  "featureVersion": "p6-behavior-v1",
+  "seed": 8970,
+  "targetRows": 10000,
+  "actualRows": 10000,
+  "splitCounts": {
+    "test": 1000,
+    "train": 8000,
+    "validation": 1000
+  },
+  "behaviorLabelCounts": {
+    "0": 5000,
+    "1": 5000
+  },
+  "policyDecisionCounts": {
+    "CONTINUE": 8666,
+    "HOLD(A)": 667,
+    "HOLD(B)": 667
+  },
+  "prototypeCounts": [
+    {
+      "id": "normal_single_transfer",
+      "split": "train",
+      "category": "ordinary",
+      "label": 0,
+      "count": 667
+    },
+    {
+      "id": "repeated_transfer_with_manual_reconsideration_and_late_committed_success",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 667
+    },
+    {
+      "id": "repeated_transfer_without_behavioral_hesitation",
+      "split": "train",
+      "category": "repeat_no_hesitation",
+      "label": 0,
+      "count": 667
+    },
+    {
+      "id": "normal_long_confirmation",
+      "split": "train",
+      "category": "ordinary",
+      "label": 0,
+      "count": 667
+    },
+    {
+      "id": "scripted_repeated_revisions",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 667
+    },
+    {
+      "id": "scripted_fast_amount_revisions",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 667
+    },
+    {
+      "id": "normal_review_then_correct_twice",
+      "split": "train",
+      "category": "ordinary",
+      "label": 0,
+      "count": 667
+    },
+    {
+      "id": "normal_multiple_review_corrections",
+      "split": "train",
+      "category": "ordinary",
+      "label": 0,
+      "count": 666
+    },
+    {
+      "id": "scripted_rapid_double_correction",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 667
+    },
+    {
+      "id": "scripted_fast_multi_visit_revisions",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 666
+    },
+    {
+      "id": "normal_long_single_reconsideration",
+      "split": "train",
+      "category": "ordinary",
+      "label": 0,
+      "count": 666
+    },
+    {
+      "id": "scripted_long_return_revision",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 666
+    },
+    {
+      "id": "scale_val_normal_correction",
+      "split": "validation",
+      "category": "ordinary",
+      "label": 0,
+      "count": 250
+    },
+    {
+      "id": "scale_val_scripted_correction",
+      "split": "validation",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 250
+    },
+    {
+      "id": "scale_val_normal_long_review",
+      "split": "validation",
+      "category": "ordinary",
+      "label": 0,
+      "count": 250
+    },
+    {
+      "id": "scale_val_scripted_long_review",
+      "split": "validation",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 250
+    },
+    {
+      "id": "scale_test_normal_correction",
+      "split": "test",
+      "category": "ordinary",
+      "label": 0,
+      "count": 125
+    },
+    {
+      "id": "scale_test_scripted_correction",
+      "split": "test",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 125
+    },
+    {
+      "id": "scale_test_normal_long_review",
+      "split": "test",
+      "category": "ordinary",
+      "label": 0,
+      "count": 125
+    },
+    {
+      "id": "scale_test_scripted_long_review",
+      "split": "test",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 125
+    },
+    {
+      "id": "scale_test_normal_hidden",
+      "split": "test",
+      "category": "ordinary",
+      "label": 0,
+      "count": 125
+    },
+    {
+      "id": "scale_test_scripted_multi_revision",
+      "split": "test",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 125
+    },
+    {
+      "id": "scale_test_normal_missing_active",
+      "split": "test",
+      "category": "ordinary",
+      "label": 0,
+      "count": 125
+    },
+    {
+      "id": "scale_test_scripted_missing_active",
+      "split": "test",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 125
+    }
+  ],
+  "modelInputOrder": [
+    "backCount",
+    "amountRevisionCount",
+    "confirmActiveSeconds",
+    "recipientConfirmSeconds",
+    "totalFlowSeconds"
+  ],
+  "configSha256": "8bb45dec4f664728643ef243eec5401db742f6088acb01bd4f6701747a7daf09",
+  "featureSchemaSha256": "ab7f4e85c35de026829d1c86a1f299e85800947145fe439e20bd313fc9894458",
+  "fixedFixtureSha256": {
+    "normal_transfer.json": "e7351dc4fce2a6804148efe96f85e713b7793334a73fab70bda7663dc10afc80",
+    "suspicious_behavior_transfer.json": "f85900bbef051ec748ea4b1bc6004fd5063f38d98f7f23f3a873661fa2eacae3",
+    "repeated_without_hesitation_transfer.json": "bed527d5f33347fed89c5e91b8be7559a46f4a88b946b4bc0bcea3a30a783b34"
+  },
+  "outputSha256": {
+    "generation_config.json": "8bb45dec4f664728643ef243eec5401db742f6088acb01bd4f6701747a7daf09",
+    "cases.jsonl": "78532e163043c9a47d27c34d4989abf4e1b960688e1372ac41dc4274de67532b",
+    "features_train.csv": "4bf09e996a9d0143108bcdb6279ebb05b496658f5b1a0750644296ae55d9597d",
+    "features_validation.csv": "c80214edfae889ff44db4c67c6a59cfb213a8df05d92f17ea9953e40e9d2abf0",
+    "features_test.csv": "fcdb05b610f846828d74f57869abc09fe972f6868ab544f55097b02e57da48a6"
+  }
+}

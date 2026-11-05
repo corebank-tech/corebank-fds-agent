@@ -1,0 +1,395 @@
+{
+  "configVersion": "p6-scale-10k-v1-expanded",
+  "featureVersion": "p6-behavior-v1",
+  "seed": 8970,
+  "targetRows": 10000,
+  "prototypes": [
+    {
+      "id": "normal_single_transfer",
+      "split": "train",
+      "category": "ordinary",
+      "label": 0,
+      "reason": "현재 흐름에서 이전 단계 복귀나 완료된 금액 수정 없이 일반적인 단일 송금을 진행한다.",
+      "policyTemplate": "C01",
+      "fixedFixture": "normal_transfer.json",
+      "behavior": {
+        "recipientSeconds": 10,
+        "activeMilliseconds": 10000,
+        "backCount": 0,
+        "revisionCount": 0,
+        "hiddenMilliseconds": 0
+      },
+      "count": 667
+    },
+    {
+      "id": "repeated_transfer_with_manual_reconsideration_and_late_committed_success",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "reason": "현재 흐름에서 의도적으로 입력 단계로 돌아가 금액을 두 차례 수정한다. 이후 성공 송금은 정책 맥락이며 행동 라벨의 근거가 아니다.",
+      "policyTemplate": "C11",
+      "fixedFixture": "suspicious_behavior_transfer.json",
+      "behavior": {
+        "recipientSeconds": 10,
+        "activeMilliseconds": 10000,
+        "backCount": 1,
+        "revisionCount": 2,
+        "hiddenMilliseconds": 0
+      },
+      "count": 667
+    },
+    {
+      "id": "repeated_transfer_without_behavioral_hesitation",
+      "split": "train",
+      "category": "repeat_no_hesitation",
+      "label": 0,
+      "reason": "현재 흐름의 행동은 평범하며 거래 이력에 따른 정책 B 보류만 발생한다.",
+      "policyTemplate": "C05",
+      "fixedFixture": "repeated_without_hesitation_transfer.json",
+      "behavior": {
+        "recipientSeconds": 10,
+        "activeMilliseconds": 10000,
+        "backCount": 0,
+        "revisionCount": 0,
+        "hiddenMilliseconds": 0
+      },
+      "count": 667
+    },
+    {
+      "id": "normal_long_confirmation",
+      "split": "train",
+      "category": "ordinary",
+      "label": 0,
+      "reason": "고객이 수취인이나 금액을 바꾸지 않고 표시된 확인 화면에서 신중하게 오래 머문다.",
+      "policyTemplate": "single",
+      "behavior": {
+        "recipientSeconds": 14,
+        "activeMilliseconds": 75000,
+        "backCount": 0,
+        "revisionCount": 0,
+        "hiddenMilliseconds": 0
+      },
+      "count": 667
+    },
+    {
+      "id": "scripted_repeated_revisions",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "reason": "설계된 의심 흐름에서 확인 화면을 여러 차례 오가며 금액 수정을 반복 완료한다.",
+      "policyTemplate": "single",
+      "behavior": {
+        "recipientSeconds": 12,
+        "activeMilliseconds": 32000,
+        "backCount": 2,
+        "revisionCount": 3,
+        "hiddenMilliseconds": 0
+      },
+      "count": 667
+    },
+    {
+      "id": "scripted_fast_amount_revisions",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "reason": "설계된 의심 흐름에서 확인 전에 금액을 빠르게 여러 번 수정 완료한다. 망설임 기준을 하나만 충족해도 라벨은 시나리오 의도에 따른다.",
+      "policyTemplate": "single",
+      "behavior": {
+        "recipientSeconds": 8,
+        "activeMilliseconds": 8000,
+        "backCount": 0,
+        "revisionCount": 3,
+        "hiddenMilliseconds": 0
+      },
+      "count": 667
+    },
+    {
+      "id": "normal_review_then_correct_twice",
+      "split": "train",
+      "category": "ordinary",
+      "label": 0,
+      "reason": "수취인을 충분히 확인한 뒤 확인 화면에서 돌아가 금액을 두 번 수정하고 다시 확인한다. 정상 정정이라는 의도는 원본 이벤트만으로 증명되지 않는다.",
+      "policyTemplate": "single",
+      "behavior": {
+        "recipientSeconds": 24,
+        "activeMilliseconds": 35000,
+        "backCount": 1,
+        "revisionCount": 2,
+        "hiddenMilliseconds": 0
+      },
+      "count": 667
+    },
+    {
+      "id": "normal_multiple_review_corrections",
+      "split": "train",
+      "category": "ordinary",
+      "label": 0,
+      "reason": "수취인을 확인하고 두 차례 확인 화면에서 돌아가 각 한 번씩 수정하는 작성된 정상 재검토 흐름이다. 수정 의도는 관찰되지 않는다.",
+      "policyTemplate": "single",
+      "behavior": {
+        "recipientSeconds": 28,
+        "activeMilliseconds": 24000,
+        "backCount": 2,
+        "revisionCount": 2,
+        "hiddenMilliseconds": 0
+      },
+      "count": 666
+    },
+    {
+      "id": "scripted_rapid_double_correction",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "reason": "짧은 수취인 확인 뒤 확인 화면에서 돌아가 금액을 연속 두 번 수정하는 작성된 의심 행동 흐름이다.",
+      "policyTemplate": "single",
+      "behavior": {
+        "recipientSeconds": 8,
+        "activeMilliseconds": 25000,
+        "backCount": 1,
+        "revisionCount": 2,
+        "hiddenMilliseconds": 0
+      },
+      "count": 667
+    },
+    {
+      "id": "scripted_fast_multi_visit_revisions",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "reason": "짧은 수취인 확인 후 확인 화면을 두 차례 왕복하며 금액을 세 번 수정하는 작성된 의심 행동 흐름이다.",
+      "policyTemplate": "single",
+      "behavior": {
+        "recipientSeconds": 8,
+        "activeMilliseconds": 12000,
+        "backCount": 2,
+        "revisionCount": 3,
+        "hiddenMilliseconds": 0
+      },
+      "count": 666
+    },
+    {
+      "id": "normal_long_single_reconsideration",
+      "split": "train",
+      "category": "ordinary",
+      "label": 0,
+      "reason": "수취인을 충분히 확인한 후 긴 확인 화면에서 한 번 돌아가 금액을 한 번 수정하는 작성된 정상 재검토 흐름이다. 동기는 이벤트에 없다.",
+      "policyTemplate": "single",
+      "behavior": {
+        "recipientSeconds": 28,
+        "activeMilliseconds": 75000,
+        "backCount": 1,
+        "revisionCount": 1,
+        "hiddenMilliseconds": 0
+      },
+      "count": 666
+    },
+    {
+      "id": "scripted_long_return_revision",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "reason": "짧은 수취인 확인 후 확인 화면에서 돌아가 금액을 수정하고 오래 머무는 작성된 의심 행동 흐름이다. 의심 의도는 이벤트에 없다.",
+      "policyTemplate": "single",
+      "behavior": {
+        "recipientSeconds": 8,
+        "activeMilliseconds": 85000,
+        "backCount": 1,
+        "revisionCount": 1,
+        "hiddenMilliseconds": 0
+      },
+      "count": 666
+    },
+    {
+      "id": "scale_val_normal_correction",
+      "split": "validation",
+      "count": 250,
+      "category": "ordinary",
+      "label": 0,
+      "reason": "수취인 확인에 시간을 들이고 확인 화면에서 돌아가 금액을 두 번 수정하는 작성된 정상 정정 흐름이다. 정정 동기는 이벤트에서 확인할 수 없다.",
+      "policyTemplate": "single",
+      "behavior": {
+        "recipientSeconds": 27,
+        "activeMilliseconds": 22000,
+        "backCount": 1,
+        "revisionCount": 2,
+        "hiddenMilliseconds": 0
+      }
+    },
+    {
+      "id": "scale_val_scripted_correction",
+      "split": "validation",
+      "count": 250,
+      "category": "scripted_suspicious",
+      "label": 1,
+      "reason": "짧은 수취인 확인 뒤 확인 화면에서 돌아가 금액을 두 번 수정하는 작성된 의심 행동 흐름이다. 의도는 이벤트에서 직접 확인되지 않는다.",
+      "policyTemplate": "single",
+      "behavior": {
+        "recipientSeconds": 6,
+        "activeMilliseconds": 22000,
+        "backCount": 1,
+        "revisionCount": 2,
+        "hiddenMilliseconds": 0
+      }
+    },
+    {
+      "id": "scale_val_normal_long_review",
+      "split": "validation",
+      "count": 250,
+      "category": "ordinary",
+      "label": 0,
+      "reason": "수취인을 충분히 확인하고 긴 확인 중 한 번 돌아가 한 번 수정하는 작성된 정상 재검토 흐름이다.",
+      "policyTemplate": "single",
+      "behavior": {
+        "recipientSeconds": 30,
+        "activeMilliseconds": 82000,
+        "backCount": 1,
+        "revisionCount": 1,
+        "hiddenMilliseconds": 0
+      }
+    },
+    {
+      "id": "scale_val_scripted_long_review",
+      "split": "validation",
+      "count": 250,
+      "category": "scripted_suspicious",
+      "label": 1,
+      "reason": "짧은 수취인 확인 후 긴 확인 중 한 번 돌아가 한 번 수정하는 작성된 의심 행동 흐름이다.",
+      "policyTemplate": "single",
+      "behavior": {
+        "recipientSeconds": 7,
+        "activeMilliseconds": 95000,
+        "backCount": 1,
+        "revisionCount": 1,
+        "hiddenMilliseconds": 0
+      }
+    },
+    {
+      "id": "scale_test_normal_correction",
+      "split": "test",
+      "count": 125,
+      "category": "ordinary",
+      "label": 0,
+      "reason": "수취인을 오래 확인한 뒤 한 번 돌아가 금액을 두 번 수정하는 작성된 정상 정정 흐름이다. 정정 이유는 이벤트에 없다.",
+      "policyTemplate": "single",
+      "behavior": {
+        "recipientSeconds": 34,
+        "activeMilliseconds": 15000,
+        "backCount": 1,
+        "revisionCount": 2,
+        "hiddenMilliseconds": 0
+      }
+    },
+    {
+      "id": "scale_test_scripted_correction",
+      "split": "test",
+      "count": 125,
+      "category": "scripted_suspicious",
+      "label": 1,
+      "reason": "매우 짧은 수취인 확인 뒤 한 번 돌아가 금액을 두 번 수정하는 작성된 의심 행동 흐름이다.",
+      "policyTemplate": "single",
+      "behavior": {
+        "recipientSeconds": 5,
+        "activeMilliseconds": 18000,
+        "backCount": 1,
+        "revisionCount": 2,
+        "hiddenMilliseconds": 0
+      }
+    },
+    {
+      "id": "scale_test_normal_long_review",
+      "split": "test",
+      "count": 125,
+      "category": "ordinary",
+      "label": 0,
+      "reason": "수취인 확인에 시간을 들인 뒤 긴 확인 중 한 번 돌아가 한 번 수정하는 작성된 정상 재검토 흐름이다.",
+      "policyTemplate": "single",
+      "behavior": {
+        "recipientSeconds": 35,
+        "activeMilliseconds": 95000,
+        "backCount": 1,
+        "revisionCount": 1,
+        "hiddenMilliseconds": 0
+      }
+    },
+    {
+      "id": "scale_test_scripted_long_review",
+      "split": "test",
+      "count": 125,
+      "category": "scripted_suspicious",
+      "label": 1,
+      "reason": "짧은 수취인 확인 후 긴 확인 중 한 번 돌아가 한 번 수정하는 작성된 의심 행동 흐름이다.",
+      "policyTemplate": "single",
+      "behavior": {
+        "recipientSeconds": 5,
+        "activeMilliseconds": 105000,
+        "backCount": 1,
+        "revisionCount": 1,
+        "hiddenMilliseconds": 0
+      }
+    },
+    {
+      "id": "scale_test_normal_hidden",
+      "split": "test",
+      "count": 125,
+      "category": "ordinary",
+      "label": 0,
+      "reason": "확인 화면을 숨긴 시간이 길지만 보이는 구간만 활성 체류로 기록하며 복귀·수정은 없는 작성된 정상 흐름이다.",
+      "policyTemplate": "single",
+      "behavior": {
+        "recipientSeconds": 14,
+        "activeMilliseconds": 25000,
+        "backCount": 0,
+        "revisionCount": 0,
+        "hiddenMilliseconds": 75000
+      }
+    },
+    {
+      "id": "scale_test_scripted_multi_revision",
+      "split": "test",
+      "count": 125,
+      "category": "scripted_suspicious",
+      "label": 1,
+      "reason": "짧은 수취인 확인 후 확인 화면을 두 번 왕복하고 금액을 네 번 수정하는 작성된 의심 행동 흐름이다.",
+      "policyTemplate": "single",
+      "behavior": {
+        "recipientSeconds": 7,
+        "activeMilliseconds": 19000,
+        "backCount": 2,
+        "revisionCount": 4,
+        "hiddenMilliseconds": 0
+      }
+    },
+    {
+      "id": "scale_test_normal_missing_active",
+      "split": "test",
+      "count": 125,
+      "category": "ordinary",
+      "label": 0,
+      "reason": "한 번 돌아가 한 번 수정하는 작성된 정상 흐름이며 선택적 활성 체류값은 미확인이다. 정정 동기는 이벤트에 없다.",
+      "policyTemplate": "single",
+      "behavior": {
+        "recipientSeconds": 24,
+        "activeMilliseconds": null,
+        "backCount": 1,
+        "revisionCount": 1,
+        "hiddenMilliseconds": 0
+      }
+    },
+    {
+      "id": "scale_test_scripted_missing_active",
+      "split": "test",
+      "count": 125,
+      "category": "scripted_suspicious",
+      "label": 1,
+      "reason": "짧은 수취인 확인 뒤 한 번 돌아가 두 번 수정하는 작성된 의심 흐름이며 활성 체류값 누락은 라벨 근거가 아니다.",
+      "policyTemplate": "single",
+      "behavior": {
+        "recipientSeconds": 11,
+        "activeMilliseconds": null,
+        "backCount": 1,
+        "revisionCount": 2,
+        "hiddenMilliseconds": 0
+      }
+    }
+  ]
+}

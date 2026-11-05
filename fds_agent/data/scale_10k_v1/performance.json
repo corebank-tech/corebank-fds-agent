@@ -1,0 +1,35 @@
+{
+  "baseline": {
+    "generationSeconds": 19.61744379999982,
+    "pythonAllocatedPeakBytes": 537581,
+    "processPeakWorkingSetBytesSinceStart": 174841856,
+    "fileBytes": {
+      "generation_config.json": 10263,
+      "cases.jsonl": 28963975,
+      "features_train.csv": 2491586,
+      "features_validation.csv": 316948,
+      "features_test.csv": 303798,
+      "manifest.json": 4635
+    },
+    "totalFileBytes": 32091205,
+    "trainingSeconds": 0.056973000000652974
+  },
+  "expanded": {
+    "generationSeconds": 17.951039300000048,
+    "pythonAllocatedPeakBytes": 3962461,
+    "processPeakWorkingSetBytesSinceStart": 187658240,
+    "fileBytes": {
+      "generation_config.json": 13716,
+      "cases.jsonl": 30449722,
+      "features_train.csv": 2588005,
+      "features_validation.csv": 316948,
+      "features_test.csv": 303798,
+      "manifest.json": 5618
+    },
+    "totalFileBytes": 33677807,
+    "trainingSeconds": 0.02569740000035381
+  },
+  "processPeakWorkingSetBytesSinceStart": 187977728,
+  "note": "Timing and memory are environment-dependent; excluded from deterministic hash comparison. Peak working set is process-wide since start.",
+  "completeOutputBytes": 66201709
+}
