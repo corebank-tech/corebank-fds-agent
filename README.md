@@ -21,4 +21,16 @@ Python 3.11 이상에서 표준 라이브러리만으로 사건 JSONL과 flow별
 .venv/Scripts/python.exe -m unittest discover -s tests -v
 ```
 
-기본 산출물은 `fds_agent/data/synthetic/cases.jsonl`, `features_train.csv`, `features_validation.csv`, `features_test.csv`, `generation_config.json`, `manifest.json`이다. 모델 학습·평가와 `model.json`·`training_config.json`·`evaluation.json` 생성은 후속 #896 범위이며 아직 실행 명령이 없다. 기존 기본 실행 확인은 `.venv/Scripts/python.exe -m fds_agent`다.
+기본 산출물은 `fds_agent/data/synthetic/cases.jsonl`, `features_train.csv`, `features_validation.csv`, `features_test.csv`, `generation_config.json`, `manifest.json`이다. 기존 기본 실행 확인은 `.venv/Scripts/python.exe -m fds_agent`다.
+
+## #896 행동 모델 학습·평가
+
+[평가 계획](docs/phase2/p6_fds_model_evaluation_plan.md)을 고정한 뒤 #895의 300건을 그대로 사용해 XGBoost 기준 모델과 제한된 후보를 비교한다. [재현·결과 문서](docs/phase2/p6_fds_model_reproduction.md)에 실제 지표와 한계를 기록했다.
+
+```powershell
+.venv/Scripts/python.exe -m pip install -r requirements-model.txt
+.venv/Scripts/python.exe -m fds_agent.train --data fds_agent/data/synthetic --output fds_agent/data/model
+.venv/Scripts/python.exe -m unittest discover -s tests -v
+```
+
+`fds_agent/data/model/`에 `baseline_model.json`, 선택된 `model.json`, `training_config.json`, `evaluation.json`을 저장한다. `model.json`을 다시 읽어 세 고정 사건 점수를 확인한다. 합성 데이터 지표는 실제 사기 탐지 성능이나 사기 확률이 아니다.

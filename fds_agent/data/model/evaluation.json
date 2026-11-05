@@ -1,0 +1,3388 @@
+{
+  "issue": 896,
+  "metricDefinitions": {
+    "positiveLabel": 1,
+    "prAuc": "sklearn.average_precision_score",
+    "falsePositiveRate": "FP/(FP+TN)"
+  },
+  "selection": {
+    "name": "baseline",
+    "validationRule": "Validation FPR <= 0.25; maximize F1, then minimize FPR, maximize recall, minimize complexity. Keep baseline unless strictly better.",
+    "improvedOnValidation": false,
+    "eligibleCandidateCount": 32,
+    "selectedMeetsFprLimit": false,
+    "baselineValidation": {
+      "count": 80,
+      "threshold": 0.5,
+      "confusionMatrix": {
+        "tn": 20,
+        "fp": 20,
+        "fn": 20,
+        "tp": 20
+      },
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5,
+      "falsePositiveRate": 0.5,
+      "prAuc": 0.5
+    },
+    "selectedValidation": {
+      "count": 80,
+      "threshold": 0.5,
+      "confusionMatrix": {
+        "tn": 20,
+        "fp": 20,
+        "fn": 20,
+        "tp": 20
+      },
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5,
+      "falsePositiveRate": 0.5,
+      "prAuc": 0.5
+    }
+  },
+  "candidateResults": [
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 1,
+        "reg_lambda": 1,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.3,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.3,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 1,
+        "reg_lambda": 1,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.4,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.4,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 1,
+        "reg_lambda": 1,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.5,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 20,
+          "fp": 20,
+          "fn": 20,
+          "tp": 20
+        },
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "falsePositiveRate": 0.5,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 1,
+        "reg_lambda": 1,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.6,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.6,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 1,
+        "reg_lambda": 1,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.7,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.7,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 1,
+        "reg_lambda": 1,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.3,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.3,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 1,
+        "reg_lambda": 1,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.4,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.4,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 1,
+        "reg_lambda": 1,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.5,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 20,
+          "fp": 20,
+          "fn": 20,
+          "tp": 20
+        },
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "falsePositiveRate": 0.5,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 1,
+        "reg_lambda": 1,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.6,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.6,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 1,
+        "reg_lambda": 1,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.7,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.7,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 1,
+        "reg_lambda": 5,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.3,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.3,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 1,
+        "reg_lambda": 5,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.4,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.4,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 1,
+        "reg_lambda": 5,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.5,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 20,
+          "fp": 20,
+          "fn": 20,
+          "tp": 20
+        },
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "falsePositiveRate": 0.5,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 1,
+        "reg_lambda": 5,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.6,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.6,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 1,
+        "reg_lambda": 5,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.7,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.7,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 1,
+        "reg_lambda": 5,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.3,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.3,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 1,
+        "reg_lambda": 5,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.4,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.4,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 1,
+        "reg_lambda": 5,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.5,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 20,
+          "fp": 20,
+          "fn": 20,
+          "tp": 20
+        },
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "falsePositiveRate": 0.5,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 1,
+        "reg_lambda": 5,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.6,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.6,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 1,
+        "reg_lambda": 5,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.7,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.7,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 3,
+        "reg_lambda": 1,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.3,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.3,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 3,
+        "reg_lambda": 1,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.4,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.4,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 3,
+        "reg_lambda": 1,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.5,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 20,
+          "fp": 20,
+          "fn": 20,
+          "tp": 20
+        },
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "falsePositiveRate": 0.5,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 3,
+        "reg_lambda": 1,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.6,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.6,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 3,
+        "reg_lambda": 1,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.7,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.7,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 3,
+        "reg_lambda": 1,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.3,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.3,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 3,
+        "reg_lambda": 1,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.4,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.4,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 3,
+        "reg_lambda": 1,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.5,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 20,
+          "fp": 20,
+          "fn": 20,
+          "tp": 20
+        },
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "falsePositiveRate": 0.5,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 3,
+        "reg_lambda": 1,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.6,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.6,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 3,
+        "reg_lambda": 1,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.7,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.7,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 3,
+        "reg_lambda": 5,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.3,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.3,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 3,
+        "reg_lambda": 5,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.4,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.4,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 3,
+        "reg_lambda": 5,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.5,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 20,
+          "fp": 20,
+          "fn": 20,
+          "tp": 20
+        },
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "falsePositiveRate": 0.5,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 3,
+        "reg_lambda": 5,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.6,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.6,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 3,
+        "reg_lambda": 5,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.7,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.7,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 3,
+        "reg_lambda": 5,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.3,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.3,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 3,
+        "reg_lambda": 5,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.4,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.4,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 3,
+        "reg_lambda": 5,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.5,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 20,
+          "fp": 20,
+          "fn": 20,
+          "tp": 20
+        },
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "falsePositiveRate": 0.5,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 3,
+        "reg_lambda": 5,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.6,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.6,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 1,
+        "min_child_weight": 3,
+        "reg_lambda": 5,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.7,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.7,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 1,
+        "reg_lambda": 1,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.3,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.3,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 1,
+        "reg_lambda": 1,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.4,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.4,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 1,
+        "reg_lambda": 1,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.5,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 20,
+          "fp": 20,
+          "fn": 20,
+          "tp": 20
+        },
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "falsePositiveRate": 0.5,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 1,
+        "reg_lambda": 1,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.6,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.6,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 1,
+        "reg_lambda": 1,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.7,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.7,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 1,
+        "reg_lambda": 1,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.3,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.3,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 1,
+        "reg_lambda": 1,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.4,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.4,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 1,
+        "reg_lambda": 1,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.5,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 20,
+          "fp": 20,
+          "fn": 20,
+          "tp": 20
+        },
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "falsePositiveRate": 0.5,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 1,
+        "reg_lambda": 1,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.6,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.6,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 1,
+        "reg_lambda": 1,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.7,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.7,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 1,
+        "reg_lambda": 5,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.3,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.3,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 1,
+        "reg_lambda": 5,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.4,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.4,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 1,
+        "reg_lambda": 5,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.5,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 20,
+          "fp": 20,
+          "fn": 20,
+          "tp": 20
+        },
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "falsePositiveRate": 0.5,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 1,
+        "reg_lambda": 5,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.6,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.6,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 1,
+        "reg_lambda": 5,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.7,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.7,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 1,
+        "reg_lambda": 5,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.3,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.3,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 1,
+        "reg_lambda": 5,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.4,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.4,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 1,
+        "reg_lambda": 5,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.5,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 20,
+          "fp": 20,
+          "fn": 20,
+          "tp": 20
+        },
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "falsePositiveRate": 0.5,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 1,
+        "reg_lambda": 5,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.6,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.6,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 1,
+        "reg_lambda": 5,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.7,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.7,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 3,
+        "reg_lambda": 1,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.3,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.3,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 3,
+        "reg_lambda": 1,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.4,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.4,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 3,
+        "reg_lambda": 1,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.5,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 20,
+          "fp": 20,
+          "fn": 20,
+          "tp": 20
+        },
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "falsePositiveRate": 0.5,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 3,
+        "reg_lambda": 1,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.6,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.6,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 3,
+        "reg_lambda": 1,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.7,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.7,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 3,
+        "reg_lambda": 1,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.3,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.3,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 3,
+        "reg_lambda": 1,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.4,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.4,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 3,
+        "reg_lambda": 1,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.5,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 20,
+          "fp": 20,
+          "fn": 20,
+          "tp": 20
+        },
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "falsePositiveRate": 0.5,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 3,
+        "reg_lambda": 1,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.6,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.6,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 3,
+        "reg_lambda": 1,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.7,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.7,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 3,
+        "reg_lambda": 5,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.3,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.3,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 3,
+        "reg_lambda": 5,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.4,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.4,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 3,
+        "reg_lambda": 5,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.5,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 20,
+          "fp": 20,
+          "fn": 20,
+          "tp": 20
+        },
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "falsePositiveRate": 0.5,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 3,
+        "reg_lambda": 5,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.6,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.6,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 3,
+        "reg_lambda": 5,
+        "learning_rate": 0.05,
+        "n_estimators": 120
+      },
+      "threshold": 0.7,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.7,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 3,
+        "reg_lambda": 5,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.3,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.3,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 3,
+        "reg_lambda": 5,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.4,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.4,
+        "confusionMatrix": {
+          "tn": 0,
+          "fp": 40,
+          "fn": 0,
+          "tp": 40
+        },
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 1.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 3,
+        "reg_lambda": 5,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.5,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 20,
+          "fp": 20,
+          "fn": 20,
+          "tp": 20
+        },
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "falsePositiveRate": 0.5,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 3,
+        "reg_lambda": 5,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.6,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.6,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    },
+    {
+      "name": "candidate",
+      "params": {
+        "max_depth": 2,
+        "min_child_weight": 3,
+        "reg_lambda": 5,
+        "learning_rate": 0.1,
+        "n_estimators": 120
+      },
+      "threshold": 0.7,
+      "metrics": {
+        "count": 80,
+        "threshold": 0.7,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 40,
+          "tp": 0
+        },
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.5
+      },
+      "bestIteration": 0
+    }
+  ],
+  "baseline": {
+    "train": {
+      "count": 120,
+      "threshold": 0.5,
+      "confusionMatrix": {
+        "tn": 60,
+        "fp": 0,
+        "fn": 0,
+        "tp": 60
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "falsePositiveRate": 0.0,
+      "prAuc": 1.0
+    },
+    "validation": {
+      "count": 80,
+      "threshold": 0.5,
+      "confusionMatrix": {
+        "tn": 20,
+        "fp": 20,
+        "fn": 20,
+        "tp": 20
+      },
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5,
+      "falsePositiveRate": 0.5,
+      "prAuc": 0.5
+    },
+    "test": {
+      "count": 100,
+      "threshold": 0.5,
+      "confusionMatrix": {
+        "tn": 60,
+        "fp": 0,
+        "fn": 0,
+        "tp": 40
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "falsePositiveRate": 0.0,
+      "prAuc": 1.0
+    },
+    "validationByPrototype": [
+      {
+        "prototype": "legitimate_amount_correction",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.9797617793083191,
+        "predictedPositive": 20,
+        "misclassified": 20,
+        "misclassifiedSamples": [
+          "p6s-legitimate_amount_correction-000",
+          "p6s-legitimate_amount_correction-001",
+          "p6s-legitimate_amount_correction-002",
+          "p6s-legitimate_amount_correction-003",
+          "p6s-legitimate_amount_correction-004",
+          "p6s-legitimate_amount_correction-005",
+          "p6s-legitimate_amount_correction-006",
+          "p6s-legitimate_amount_correction-007",
+          "p6s-legitimate_amount_correction-008",
+          "p6s-legitimate_amount_correction-009",
+          "p6s-legitimate_amount_correction-010",
+          "p6s-legitimate_amount_correction-011",
+          "p6s-legitimate_amount_correction-012",
+          "p6s-legitimate_amount_correction-013",
+          "p6s-legitimate_amount_correction-014",
+          "p6s-legitimate_amount_correction-015",
+          "p6s-legitimate_amount_correction-016",
+          "p6s-legitimate_amount_correction-017",
+          "p6s-legitimate_amount_correction-018",
+          "p6s-legitimate_amount_correction-019"
+        ]
+      },
+      {
+        "prototype": "normal_hidden_confirmation",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.02023802325129509,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scripted_return_long_confirmation",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.02023802325129509,
+        "predictedPositive": 0,
+        "misclassified": 20,
+        "misclassifiedSamples": [
+          "p6s-scripted_return_long_confirmation-000",
+          "p6s-scripted_return_long_confirmation-001",
+          "p6s-scripted_return_long_confirmation-002",
+          "p6s-scripted_return_long_confirmation-003",
+          "p6s-scripted_return_long_confirmation-004",
+          "p6s-scripted_return_long_confirmation-005",
+          "p6s-scripted_return_long_confirmation-006",
+          "p6s-scripted_return_long_confirmation-007",
+          "p6s-scripted_return_long_confirmation-008",
+          "p6s-scripted_return_long_confirmation-009",
+          "p6s-scripted_return_long_confirmation-010",
+          "p6s-scripted_return_long_confirmation-011",
+          "p6s-scripted_return_long_confirmation-012",
+          "p6s-scripted_return_long_confirmation-013",
+          "p6s-scripted_return_long_confirmation-014",
+          "p6s-scripted_return_long_confirmation-015",
+          "p6s-scripted_return_long_confirmation-016",
+          "p6s-scripted_return_long_confirmation-017",
+          "p6s-scripted_return_long_confirmation-018",
+          "p6s-scripted_return_long_confirmation-019"
+        ]
+      },
+      {
+        "prototype": "scripted_step_oscillation",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.9797617793083191,
+        "predictedPositive": 20,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      }
+    ],
+    "validationErrors": [
+      {
+        "sampleId": "p6s-legitimate_amount_correction-000",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-001",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-002",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-003",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-004",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-005",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-006",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-007",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-008",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-009",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-010",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-011",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-012",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-013",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-014",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-015",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-016",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-017",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-018",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-019",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-000",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-001",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-002",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-003",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-004",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-005",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-006",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-007",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-008",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-009",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-010",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-011",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-012",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-013",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-014",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-015",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-016",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-017",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-018",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-019",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      }
+    ],
+    "testByPrototype": [
+      {
+        "prototype": "normal_current_with_prior_hesitation",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.02023802325129509,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "normal_familiar_split_transfer",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.02023802325129509,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "normal_missing_active_seconds",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.02023802325129509,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scripted_fast_revisions_after_return",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.9797617793083191,
+        "predictedPositive": 20,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scripted_missing_active_seconds",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.9797617793083191,
+        "predictedPositive": 20,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      }
+    ]
+  },
+  "selected": {
+    "train": {
+      "count": 120,
+      "threshold": 0.5,
+      "confusionMatrix": {
+        "tn": 60,
+        "fp": 0,
+        "fn": 0,
+        "tp": 60
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "falsePositiveRate": 0.0,
+      "prAuc": 1.0
+    },
+    "validation": {
+      "count": 80,
+      "threshold": 0.5,
+      "confusionMatrix": {
+        "tn": 20,
+        "fp": 20,
+        "fn": 20,
+        "tp": 20
+      },
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5,
+      "falsePositiveRate": 0.5,
+      "prAuc": 0.5
+    },
+    "test": {
+      "count": 100,
+      "threshold": 0.5,
+      "confusionMatrix": {
+        "tn": 60,
+        "fp": 0,
+        "fn": 0,
+        "tp": 40
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "falsePositiveRate": 0.0,
+      "prAuc": 1.0
+    },
+    "validationByPrototype": [
+      {
+        "prototype": "legitimate_amount_correction",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.9797617793083191,
+        "predictedPositive": 20,
+        "misclassified": 20,
+        "misclassifiedSamples": [
+          "p6s-legitimate_amount_correction-000",
+          "p6s-legitimate_amount_correction-001",
+          "p6s-legitimate_amount_correction-002",
+          "p6s-legitimate_amount_correction-003",
+          "p6s-legitimate_amount_correction-004",
+          "p6s-legitimate_amount_correction-005",
+          "p6s-legitimate_amount_correction-006",
+          "p6s-legitimate_amount_correction-007",
+          "p6s-legitimate_amount_correction-008",
+          "p6s-legitimate_amount_correction-009",
+          "p6s-legitimate_amount_correction-010",
+          "p6s-legitimate_amount_correction-011",
+          "p6s-legitimate_amount_correction-012",
+          "p6s-legitimate_amount_correction-013",
+          "p6s-legitimate_amount_correction-014",
+          "p6s-legitimate_amount_correction-015",
+          "p6s-legitimate_amount_correction-016",
+          "p6s-legitimate_amount_correction-017",
+          "p6s-legitimate_amount_correction-018",
+          "p6s-legitimate_amount_correction-019"
+        ]
+      },
+      {
+        "prototype": "normal_hidden_confirmation",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.02023802325129509,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scripted_return_long_confirmation",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.02023802325129509,
+        "predictedPositive": 0,
+        "misclassified": 20,
+        "misclassifiedSamples": [
+          "p6s-scripted_return_long_confirmation-000",
+          "p6s-scripted_return_long_confirmation-001",
+          "p6s-scripted_return_long_confirmation-002",
+          "p6s-scripted_return_long_confirmation-003",
+          "p6s-scripted_return_long_confirmation-004",
+          "p6s-scripted_return_long_confirmation-005",
+          "p6s-scripted_return_long_confirmation-006",
+          "p6s-scripted_return_long_confirmation-007",
+          "p6s-scripted_return_long_confirmation-008",
+          "p6s-scripted_return_long_confirmation-009",
+          "p6s-scripted_return_long_confirmation-010",
+          "p6s-scripted_return_long_confirmation-011",
+          "p6s-scripted_return_long_confirmation-012",
+          "p6s-scripted_return_long_confirmation-013",
+          "p6s-scripted_return_long_confirmation-014",
+          "p6s-scripted_return_long_confirmation-015",
+          "p6s-scripted_return_long_confirmation-016",
+          "p6s-scripted_return_long_confirmation-017",
+          "p6s-scripted_return_long_confirmation-018",
+          "p6s-scripted_return_long_confirmation-019"
+        ]
+      },
+      {
+        "prototype": "scripted_step_oscillation",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.9797617793083191,
+        "predictedPositive": 20,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      }
+    ],
+    "validationErrors": [
+      {
+        "sampleId": "p6s-legitimate_amount_correction-000",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-001",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-002",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-003",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-004",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-005",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-006",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-007",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-008",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-009",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-010",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-011",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-012",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-013",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-014",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-015",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-016",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-017",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-018",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-legitimate_amount_correction-019",
+        "prototype": "legitimate_amount_correction",
+        "label": 0,
+        "prediction": 1,
+        "score": 0.9797619581222534,
+        "labelReason": "고객이 정상 송금의 잘못 입력한 금액을 고치려고 돌아가 두 번 수정한다. 망설임 조건 두 개의 충족 여부로 라벨을 정하지 않는다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-000",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-001",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-002",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-003",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-004",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-005",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-006",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-007",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-008",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-009",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-010",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-011",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-012",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-013",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-014",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-015",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-016",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-017",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-018",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-019",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02023802511394024,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      }
+    ],
+    "testByPrototype": [
+      {
+        "prototype": "normal_current_with_prior_hesitation",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.02023802325129509,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "normal_familiar_split_transfer",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.02023802325129509,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "normal_missing_active_seconds",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.02023802325129509,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scripted_fast_revisions_after_return",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.9797617793083191,
+        "predictedPositive": 20,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scripted_missing_active_seconds",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.9797617793083191,
+        "predictedPositive": 20,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      }
+    ]
+  },
+  "fixedFixtureInferenceAfterReload": [
+    {
+      "caseId": "C01",
+      "fixture": "normal_transfer.json",
+      "behaviorLabel": 0,
+      "expectedPolicy": "CONTINUE",
+      "modelScore": 0.02023802511394024
+    },
+    {
+      "caseId": "C11",
+      "fixture": "suspicious_behavior_transfer.json",
+      "behaviorLabel": 1,
+      "expectedPolicy": "HOLD(A)",
+      "modelScore": 0.9797619581222534
+    },
+    {
+      "caseId": "C05",
+      "fixture": "repeated_without_hesitation_transfer.json",
+      "behaviorLabel": 0,
+      "expectedPolicy": "HOLD(B)",
+      "modelScore": 0.02023802511394024
+    }
+  ],
+  "specialCases": {
+    "normal_long_confirmation": {
+      "baseline": {
+        "prototype": "normal_long_confirmation",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.02023802325129509,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      "selected": {
+        "prototype": "normal_long_confirmation",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.02023802325129509,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      }
+    },
+    "legitimate_amount_correction": {
+      "baseline": {
+        "prototype": "legitimate_amount_correction",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.9797617793083191,
+        "predictedPositive": 20,
+        "misclassified": 20,
+        "misclassifiedSamples": [
+          "p6s-legitimate_amount_correction-000",
+          "p6s-legitimate_amount_correction-001",
+          "p6s-legitimate_amount_correction-002",
+          "p6s-legitimate_amount_correction-003",
+          "p6s-legitimate_amount_correction-004",
+          "p6s-legitimate_amount_correction-005",
+          "p6s-legitimate_amount_correction-006",
+          "p6s-legitimate_amount_correction-007",
+          "p6s-legitimate_amount_correction-008",
+          "p6s-legitimate_amount_correction-009",
+          "p6s-legitimate_amount_correction-010",
+          "p6s-legitimate_amount_correction-011",
+          "p6s-legitimate_amount_correction-012",
+          "p6s-legitimate_amount_correction-013",
+          "p6s-legitimate_amount_correction-014",
+          "p6s-legitimate_amount_correction-015",
+          "p6s-legitimate_amount_correction-016",
+          "p6s-legitimate_amount_correction-017",
+          "p6s-legitimate_amount_correction-018",
+          "p6s-legitimate_amount_correction-019"
+        ]
+      },
+      "selected": {
+        "prototype": "legitimate_amount_correction",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.9797617793083191,
+        "predictedPositive": 20,
+        "misclassified": 20,
+        "misclassifiedSamples": [
+          "p6s-legitimate_amount_correction-000",
+          "p6s-legitimate_amount_correction-001",
+          "p6s-legitimate_amount_correction-002",
+          "p6s-legitimate_amount_correction-003",
+          "p6s-legitimate_amount_correction-004",
+          "p6s-legitimate_amount_correction-005",
+          "p6s-legitimate_amount_correction-006",
+          "p6s-legitimate_amount_correction-007",
+          "p6s-legitimate_amount_correction-008",
+          "p6s-legitimate_amount_correction-009",
+          "p6s-legitimate_amount_correction-010",
+          "p6s-legitimate_amount_correction-011",
+          "p6s-legitimate_amount_correction-012",
+          "p6s-legitimate_amount_correction-013",
+          "p6s-legitimate_amount_correction-014",
+          "p6s-legitimate_amount_correction-015",
+          "p6s-legitimate_amount_correction-016",
+          "p6s-legitimate_amount_correction-017",
+          "p6s-legitimate_amount_correction-018",
+          "p6s-legitimate_amount_correction-019"
+        ]
+      }
+    },
+    "normal_missing_active_seconds": {
+      "baseline": {
+        "prototype": "normal_missing_active_seconds",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.02023802325129509,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      "selected": {
+        "prototype": "normal_missing_active_seconds",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.02023802325129509,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      }
+    },
+    "scripted_missing_active_seconds": {
+      "baseline": {
+        "prototype": "scripted_missing_active_seconds",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.9797617793083191,
+        "predictedPositive": 20,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      "selected": {
+        "prototype": "scripted_missing_active_seconds",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.9797617793083191,
+        "predictedPositive": 20,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      }
+    },
+    "repeated_transfer_without_behavioral_hesitation": {
+      "baseline": {
+        "prototype": "repeated_transfer_without_behavioral_hesitation",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.02023802325129509,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      "selected": {
+        "prototype": "repeated_transfer_without_behavioral_hesitation",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.02023802325129509,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      }
+    },
+    "normal_familiar_split_transfer": {
+      "baseline": {
+        "prototype": "normal_familiar_split_transfer",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.02023802325129509,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      "selected": {
+        "prototype": "normal_familiar_split_transfer",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.02023802325129509,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      }
+    }
+  },
+  "limitation": "Metrics are for authored synthetic behavior labels, not actual fraud detection performance or a fraud probability. Shared prototype variants are correlated; test prototypes are few.",
+  "policyIndependence": "Server A/B holds are independent of XGBoost scores and labels."
+}
