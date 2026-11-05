@@ -1,0 +1,23 @@
+{
+  "configVersion": "p6-improvement-v1",
+  "featureVersion": "p6-behavior-v1",
+  "seed": 8962,
+  "samplesPerPrototype": 20,
+  "modelSeed": 896,
+  "threshold": 0.5,
+  "selectionRule": "On new validation, do not exceed baseline FPR; maximize F1; break ties by fewer FN and then earlier simpler stage; require strict F1 gain over baseline.",
+  "newPrototypes": [
+    {"id":"normal_review_then_correct_twice","stage":"experiment1","split":"train","category":"ordinary","label":0,"reason":"수취인을 충분히 확인한 뒤 확인 화면에서 돌아가 금액을 두 번 수정하고 다시 확인한다. 정상 정정이라는 의도는 원본 이벤트만으로 증명되지 않는다.","policyTemplate":"single","behavior":{"recipientSeconds":24,"activeMilliseconds":35000,"backCount":1,"revisionCount":2,"hiddenMilliseconds":0}},
+    {"id":"normal_multiple_review_corrections","stage":"experiment1","split":"train","category":"ordinary","label":0,"reason":"수취인을 확인하고 두 차례 확인 화면에서 돌아가 각 한 번씩 수정하는 작성된 정상 재검토 흐름이다. 수정 의도는 관찰되지 않는다.","policyTemplate":"single","behavior":{"recipientSeconds":28,"activeMilliseconds":24000,"backCount":2,"revisionCount":2,"hiddenMilliseconds":0}},
+    {"id":"scripted_rapid_double_correction","stage":"experiment1","split":"train","category":"scripted_suspicious","label":1,"reason":"짧은 수취인 확인 뒤 확인 화면에서 돌아가 금액을 연속 두 번 수정하는 작성된 의심 행동 흐름이다.","policyTemplate":"single","behavior":{"recipientSeconds":8,"activeMilliseconds":25000,"backCount":1,"revisionCount":2,"hiddenMilliseconds":0}},
+    {"id":"scripted_fast_multi_visit_revisions","stage":"experiment1","split":"train","category":"scripted_suspicious","label":1,"reason":"짧은 수취인 확인 후 확인 화면을 두 차례 왕복하며 금액을 세 번 수정하는 작성된 의심 행동 흐름이다.","policyTemplate":"single","behavior":{"recipientSeconds":8,"activeMilliseconds":12000,"backCount":2,"revisionCount":3,"hiddenMilliseconds":0}},
+    {"id":"normal_long_single_reconsideration","stage":"experiment2","split":"train","category":"ordinary","label":0,"reason":"수취인을 충분히 확인한 후 긴 확인 화면에서 한 번 돌아가 금액을 한 번 수정하는 작성된 정상 재검토 흐름이다. 동기는 이벤트에 없다.","policyTemplate":"single","behavior":{"recipientSeconds":28,"activeMilliseconds":75000,"backCount":1,"revisionCount":1,"hiddenMilliseconds":0}},
+    {"id":"scripted_long_return_revision","stage":"experiment2","split":"train","category":"scripted_suspicious","label":1,"reason":"짧은 수취인 확인 후 확인 화면에서 돌아가 금액을 수정하고 오래 머무는 작성된 의심 행동 흐름이다. 의심 의도는 이벤트에 없다.","policyTemplate":"single","behavior":{"recipientSeconds":8,"activeMilliseconds":85000,"backCount":1,"revisionCount":1,"hiddenMilliseconds":0}},
+    {"id":"holdout_normal_correction","stage":"all","split":"test","category":"ordinary","label":0,"reason":"수취인을 오래 확인한 다음 확인 화면에서 돌아가 두 번 수정하는 작성된 정상 정정 흐름이다. 정정 동기는 이벤트에서 확인할 수 없다.","policyTemplate":"single","behavior":{"recipientSeconds":34,"activeMilliseconds":15000,"backCount":1,"revisionCount":2,"hiddenMilliseconds":0}},
+    {"id":"holdout_scripted_correction","stage":"all","split":"test","category":"scripted_suspicious","label":1,"reason":"매우 짧은 수취인 확인 뒤 확인 화면에서 돌아가 두 번 수정하는 작성된 의심 행동 흐름이다.","policyTemplate":"single","behavior":{"recipientSeconds":6,"activeMilliseconds":13000,"backCount":1,"revisionCount":2,"hiddenMilliseconds":0}},
+    {"id":"holdout_normal_long_reconsideration","stage":"all","split":"test","category":"ordinary","label":0,"reason":"수취인을 오래 확인하고 긴 확인 도중 한 번 돌아가 수정하는 작성된 정상 재검토 흐름이다. 의도는 이벤트에 없다.","policyTemplate":"single","behavior":{"recipientSeconds":32,"activeMilliseconds":78000,"backCount":1,"revisionCount":1,"hiddenMilliseconds":0}},
+    {"id":"holdout_scripted_long_return","stage":"all","split":"test","category":"scripted_suspicious","label":1,"reason":"짧은 수취인 확인 후 긴 확인 중 돌아가 수정하는 작성된 의심 행동 흐름이다. 의도는 이벤트에 없다.","policyTemplate":"single","behavior":{"recipientSeconds":7,"activeMilliseconds":88000,"backCount":1,"revisionCount":1,"hiddenMilliseconds":0}},
+    {"id":"holdout_normal_simple","stage":"all","split":"test","category":"ordinary","label":0,"reason":"복귀나 금액 수정 없이 수취인을 확인하고 송금을 요청하는 작성된 정상 흐름이다.","policyTemplate":"single","behavior":{"recipientSeconds":15,"activeMilliseconds":20000,"backCount":0,"revisionCount":0,"hiddenMilliseconds":0}},
+    {"id":"holdout_scripted_multi_revision","stage":"all","split":"test","category":"scripted_suspicious","label":1,"reason":"확인 화면을 두 번 왕복하고 금액을 세 번 수정하는 작성된 의심 행동 흐름이다.","policyTemplate":"single","behavior":{"recipientSeconds":10,"activeMilliseconds":25000,"backCount":2,"revisionCount":3,"hiddenMilliseconds":0}}
+  ]
+}

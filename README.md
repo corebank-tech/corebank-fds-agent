@@ -34,3 +34,15 @@ Python 3.11 이상에서 표준 라이브러리만으로 사건 JSONL과 flow별
 ```
 
 `fds_agent/data/model/`에 `baseline_model.json`, 선택된 `model.json`, `training_config.json`, `evaluation.json`을 저장한다. `model.json`을 다시 읽어 세 고정 사건 점수를 확인한다. 합성 데이터 지표는 실제 사기 탐지 성능이나 사기 확률이 아니다.
+
+## #896 후속 데이터 개선 실험
+
+[사전 계획](docs/phase2/p6_fds_data_improvement_plan.md)에 고정한 두 단계의 원형 추가 실험은 기존 #895·#896 산출물을 보존한 채 실행한다. [설정](fds_agent/data_improvement_config.json), [실행 코드](fds_agent/improvement.py), [재현·결과 문서](docs/phase2/p6_fds_data_improvement_reproduction.md)를 참고한다.
+
+```powershell
+.venv/Scripts/python.exe -m pip install -r requirements-model.txt
+.venv/Scripts/python.exe -m fds_agent.improvement --config fds_agent/data_improvement_config.json --output fds_agent/data/improvement_v1
+.venv/Scripts/python.exe -m unittest discover -s tests -v
+```
+
+`fds_agent/data/improvement_v1/`의 `baseline/`, `experiment1/`, `experiment2/`에 단계별 생성 JSONL·CSV·매니페스트·모델·설정·평가를 저장하고, 상위 `comparison.json`에 같은 새 검증·시험셋의 비교 수치를 기록한다.

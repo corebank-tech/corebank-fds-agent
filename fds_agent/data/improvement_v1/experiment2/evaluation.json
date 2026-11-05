@@ -1,0 +1,318 @@
+{
+  "stage": "experiment2",
+  "train": {
+    "metrics": {
+      "count": 240,
+      "threshold": 0.5,
+      "confusionMatrix": {
+        "tn": 120,
+        "fp": 0,
+        "fn": 0,
+        "tp": 120
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "falsePositiveRate": 0.0,
+      "prAuc": 1.0
+    },
+    "byPrototype": [
+      {
+        "prototype": "normal_long_confirmation",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.020301710814237595,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "normal_long_single_reconsideration",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.019359787926077843,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "normal_multiple_review_corrections",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.019504865631461143,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "normal_review_then_correct_twice",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.019359787926077843,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "normal_single_transfer",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.024448437616229057,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "repeated_transfer_with_manual_reconsideration_and_late_committed_success",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.9810954928398132,
+        "predictedPositive": 20,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "repeated_transfer_without_behavioral_hesitation",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.02414814755320549,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scripted_fast_amount_revisions",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.9830695986747742,
+        "predictedPositive": 20,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scripted_fast_multi_visit_revisions",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.9843257069587708,
+        "predictedPositive": 20,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scripted_long_return_revision",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.9827688336372375,
+        "predictedPositive": 20,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scripted_rapid_double_correction",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.9828475713729858,
+        "predictedPositive": 20,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scripted_repeated_revisions",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.9834933280944824,
+        "predictedPositive": 20,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      }
+    ],
+    "errors": []
+  },
+  "validation": {
+    "metrics": {
+      "count": 80,
+      "threshold": 0.5,
+      "confusionMatrix": {
+        "tn": 40,
+        "fp": 0,
+        "fn": 6,
+        "tp": 34
+      },
+      "precision": 1.0,
+      "recall": 0.85,
+      "f1": 0.918918918918919,
+      "falsePositiveRate": 0.0,
+      "prAuc": 0.925
+    },
+    "byPrototype": [
+      {
+        "prototype": "legitimate_amount_correction",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.020810570567846298,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "normal_hidden_confirmation",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.022822901606559753,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scripted_return_long_confirmation",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.9823228716850281,
+        "predictedPositive": 20,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scripted_step_oscillation",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.6914183497428894,
+        "predictedPositive": 14,
+        "misclassified": 6,
+        "misclassifiedSamples": [
+          "p6s-scripted_step_oscillation-003",
+          "p6s-scripted_step_oscillation-004",
+          "p6s-scripted_step_oscillation-006",
+          "p6s-scripted_step_oscillation-007",
+          "p6s-scripted_step_oscillation-014",
+          "p6s-scripted_step_oscillation-018"
+        ]
+      }
+    ],
+    "errors": [
+      {
+        "sampleId": "p6s-scripted_step_oscillation-003",
+        "prototype": "scripted_step_oscillation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.020810570567846298,
+        "labelReason": "설계된 의심 흐름에서 확인 화면을 반복해서 벗어나 금액을 다시 수정한다."
+      },
+      {
+        "sampleId": "p6s-scripted_step_oscillation-004",
+        "prototype": "scripted_step_oscillation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.020810570567846298,
+        "labelReason": "설계된 의심 흐름에서 확인 화면을 반복해서 벗어나 금액을 다시 수정한다."
+      },
+      {
+        "sampleId": "p6s-scripted_step_oscillation-006",
+        "prototype": "scripted_step_oscillation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.020810570567846298,
+        "labelReason": "설계된 의심 흐름에서 확인 화면을 반복해서 벗어나 금액을 다시 수정한다."
+      },
+      {
+        "sampleId": "p6s-scripted_step_oscillation-007",
+        "prototype": "scripted_step_oscillation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.020810570567846298,
+        "labelReason": "설계된 의심 흐름에서 확인 화면을 반복해서 벗어나 금액을 다시 수정한다."
+      },
+      {
+        "sampleId": "p6s-scripted_step_oscillation-014",
+        "prototype": "scripted_step_oscillation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.020810570567846298,
+        "labelReason": "설계된 의심 흐름에서 확인 화면을 반복해서 벗어나 금액을 다시 수정한다."
+      },
+      {
+        "sampleId": "p6s-scripted_step_oscillation-018",
+        "prototype": "scripted_step_oscillation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.020810570567846298,
+        "labelReason": "설계된 의심 흐름에서 확인 화면을 반복해서 벗어나 금액을 다시 수정한다."
+      }
+    ]
+  },
+  "test": {
+    "metrics": {
+      "count": 120,
+      "threshold": 0.5,
+      "confusionMatrix": {
+        "tn": 60,
+        "fp": 0,
+        "fn": 0,
+        "tp": 60
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "falsePositiveRate": 0.0,
+      "prAuc": 1.0
+    },
+    "byPrototype": [
+      {
+        "prototype": "holdout_normal_correction",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.020810570567846298,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "holdout_normal_long_reconsideration",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.019359787926077843,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "holdout_normal_simple",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.021284859627485275,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "holdout_scripted_correction",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.983005166053772,
+        "predictedPositive": 20,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "holdout_scripted_long_return",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.983005166053772,
+        "predictedPositive": 20,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "holdout_scripted_multi_revision",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.9840482473373413,
+        "predictedPositive": 20,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      }
+    ],
+    "errors": []
+  },
+  "limitation": "Authored synthetic behavior labels; not real fraud detection performance or fraud probability. Twenty variants per prototype are correlated."
+}

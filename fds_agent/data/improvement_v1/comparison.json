@@ -1,0 +1,130 @@
+{
+  "issue": "896-followup",
+  "featureVersion": "p6-behavior-v1",
+  "experimentConfigSha256": "1554f1fb7ade97d4ca1d16fb864e6a0d7960cc815cc1875de2e5cad98615db70",
+  "oldDataManifestSha256": "c962feb2621629cbdc7d3af6bb2d0a491e615d2d4c79d9befebf89cfcc925c96",
+  "oldModelConfigSha256": "77b76e13162a241e10bf515e2b5d4bcc548cac3911318a4bfa6eb85e27ed001d",
+  "originalRows": 300,
+  "selectionRule": "On new validation, do not exceed baseline FPR; maximize F1; break ties by fewer FN and then earlier simpler stage; require strict F1 gain over baseline.",
+  "selectedStage": "experiment2",
+  "testSelectionProhibited": true,
+  "stages": {
+    "baseline": {
+      "rows": {
+        "test": 120,
+        "train": 120,
+        "validation": 80
+      },
+      "validation": {
+        "count": 80,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 20,
+          "fp": 20,
+          "fn": 20,
+          "tp": 20
+        },
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "falsePositiveRate": 0.5,
+        "prAuc": 0.5
+      },
+      "test": {
+        "count": 120,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 20,
+          "fn": 20,
+          "tp": 40
+        },
+        "precision": 0.6666666666666666,
+        "recall": 0.6666666666666666,
+        "f1": 0.6666666666666666,
+        "falsePositiveRate": 0.3333333333333333,
+        "prAuc": 0.6111111111111112
+      },
+      "modelSha256": "4ece895e3ce0b355ea841d6d1872b2fe8d799a368dfc4777a5dbf33278eb068d",
+      "dataManifestSha256": "5554abac5b70120f45a8213f8756d90f63c19cdb95121caeecb3a4bf5af7184f"
+    },
+    "experiment1": {
+      "rows": {
+        "test": 120,
+        "train": 200,
+        "validation": 80
+      },
+      "validation": {
+        "count": 80,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 26,
+          "tp": 14
+        },
+        "precision": 1.0,
+        "recall": 0.35,
+        "f1": 0.5185185185185185,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.7051724137931035
+      },
+      "test": {
+        "count": 120,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 60,
+          "fp": 0,
+          "fn": 20,
+          "tp": 40
+        },
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.8666666666666667
+      },
+      "modelSha256": "513786db8a5dc0d220138f66463ce673ee34e63640e13986aa0cb52dca32cfad",
+      "dataManifestSha256": "4157224e2d1acf1d9edc548a616b0bf502f7bf5b01a674f319783b404bcc55d3"
+    },
+    "experiment2": {
+      "rows": {
+        "test": 120,
+        "train": 240,
+        "validation": 80
+      },
+      "validation": {
+        "count": 80,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 40,
+          "fp": 0,
+          "fn": 6,
+          "tp": 34
+        },
+        "precision": 1.0,
+        "recall": 0.85,
+        "f1": 0.918918918918919,
+        "falsePositiveRate": 0.0,
+        "prAuc": 0.925
+      },
+      "test": {
+        "count": 120,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 60,
+          "fp": 0,
+          "fn": 0,
+          "tp": 60
+        },
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 1.0
+      },
+      "modelSha256": "506e97ca7c320e323818326d10e80ff11d1e186b1d5c6a9905f10e0e2914e7e0",
+      "dataManifestSha256": "3142462f3bf16caa3e65e1898a814a2e00216227b870fba7a11fe769fdeffc27"
+    }
+  }
+}

@@ -1,0 +1,663 @@
+{
+  "stage": "experiment1",
+  "train": {
+    "metrics": {
+      "count": 200,
+      "threshold": 0.5,
+      "confusionMatrix": {
+        "tn": 100,
+        "fp": 0,
+        "fn": 0,
+        "tp": 100
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "falsePositiveRate": 0.0,
+      "prAuc": 1.0
+    },
+    "byPrototype": [
+      {
+        "prototype": "normal_long_confirmation",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.01898953691124916,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "normal_multiple_review_corrections",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.02424479089677334,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "normal_review_then_correct_twice",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.02424479089677334,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "normal_single_transfer",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.024868261069059372,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "repeated_transfer_with_manual_reconsideration_and_late_committed_success",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.9775352478027344,
+        "predictedPositive": 20,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "repeated_transfer_without_behavioral_hesitation",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.0246764924377203,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scripted_fast_amount_revisions",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.982679009437561,
+        "predictedPositive": 20,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scripted_fast_multi_visit_revisions",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.9841716885566711,
+        "predictedPositive": 20,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scripted_rapid_double_correction",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.9790635108947754,
+        "predictedPositive": 20,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scripted_repeated_revisions",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.9841716885566711,
+        "predictedPositive": 20,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      }
+    ],
+    "errors": []
+  },
+  "validation": {
+    "metrics": {
+      "count": 80,
+      "threshold": 0.5,
+      "confusionMatrix": {
+        "tn": 40,
+        "fp": 0,
+        "fn": 26,
+        "tp": 14
+      },
+      "precision": 1.0,
+      "recall": 0.35,
+      "f1": 0.5185185185185185,
+      "falsePositiveRate": 0.0,
+      "prAuc": 0.7051724137931035
+    },
+    "byPrototype": [
+      {
+        "prototype": "legitimate_amount_correction",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.05747810751199722,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "normal_hidden_confirmation",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.019617024809122086,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scripted_return_long_confirmation",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.021185748279094696,
+        "predictedPositive": 0,
+        "misclassified": 20,
+        "misclassifiedSamples": [
+          "p6s-scripted_return_long_confirmation-000",
+          "p6s-scripted_return_long_confirmation-001",
+          "p6s-scripted_return_long_confirmation-002",
+          "p6s-scripted_return_long_confirmation-003",
+          "p6s-scripted_return_long_confirmation-004",
+          "p6s-scripted_return_long_confirmation-005",
+          "p6s-scripted_return_long_confirmation-006",
+          "p6s-scripted_return_long_confirmation-007",
+          "p6s-scripted_return_long_confirmation-008",
+          "p6s-scripted_return_long_confirmation-009",
+          "p6s-scripted_return_long_confirmation-010",
+          "p6s-scripted_return_long_confirmation-011",
+          "p6s-scripted_return_long_confirmation-012",
+          "p6s-scripted_return_long_confirmation-013",
+          "p6s-scripted_return_long_confirmation-014",
+          "p6s-scripted_return_long_confirmation-015",
+          "p6s-scripted_return_long_confirmation-016",
+          "p6s-scripted_return_long_confirmation-017",
+          "p6s-scripted_return_long_confirmation-018",
+          "p6s-scripted_return_long_confirmation-019"
+        ]
+      },
+      {
+        "prototype": "scripted_step_oscillation",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.6960716247558594,
+        "predictedPositive": 14,
+        "misclassified": 6,
+        "misclassifiedSamples": [
+          "p6s-scripted_step_oscillation-003",
+          "p6s-scripted_step_oscillation-004",
+          "p6s-scripted_step_oscillation-006",
+          "p6s-scripted_step_oscillation-007",
+          "p6s-scripted_step_oscillation-014",
+          "p6s-scripted_step_oscillation-018"
+        ]
+      }
+    ],
+    "errors": [
+      {
+        "sampleId": "p6s-scripted_step_oscillation-003",
+        "prototype": "scripted_step_oscillation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.05089917778968811,
+        "labelReason": "설계된 의심 흐름에서 확인 화면을 반복해서 벗어나 금액을 다시 수정한다."
+      },
+      {
+        "sampleId": "p6s-scripted_step_oscillation-004",
+        "prototype": "scripted_step_oscillation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.05089917778968811,
+        "labelReason": "설계된 의심 흐름에서 확인 화면을 반복해서 벗어나 금액을 다시 수정한다."
+      },
+      {
+        "sampleId": "p6s-scripted_step_oscillation-006",
+        "prototype": "scripted_step_oscillation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.05089917778968811,
+        "labelReason": "설계된 의심 흐름에서 확인 화면을 반복해서 벗어나 금액을 다시 수정한다."
+      },
+      {
+        "sampleId": "p6s-scripted_step_oscillation-007",
+        "prototype": "scripted_step_oscillation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.05089917778968811,
+        "labelReason": "설계된 의심 흐름에서 확인 화면을 반복해서 벗어나 금액을 다시 수정한다."
+      },
+      {
+        "sampleId": "p6s-scripted_step_oscillation-014",
+        "prototype": "scripted_step_oscillation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.05089917778968811,
+        "labelReason": "설계된 의심 흐름에서 확인 화면을 반복해서 벗어나 금액을 다시 수정한다."
+      },
+      {
+        "sampleId": "p6s-scripted_step_oscillation-018",
+        "prototype": "scripted_step_oscillation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.05089917778968811,
+        "labelReason": "설계된 의심 흐름에서 확인 화면을 반복해서 벗어나 금액을 다시 수정한다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-000",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-001",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.01898953691124916,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-002",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.01898953691124916,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-003",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-004",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-005",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.01898953691124916,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-006",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-007",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.01898953691124916,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-008",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-009",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-010",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.01898953691124916,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-011",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.01898953691124916,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-012",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-013",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-014",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-015",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-016",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-017",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-018",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      },
+      {
+        "sampleId": "p6s-scripted_return_long_confirmation-019",
+        "prototype": "scripted_return_long_confirmation",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "설계된 의심 흐름에서 이전 단계로 돌아가 금액 수정을 완료한 뒤 표시된 확인 화면에 오래 머문다."
+      }
+    ]
+  },
+  "test": {
+    "metrics": {
+      "count": 120,
+      "threshold": 0.5,
+      "confusionMatrix": {
+        "tn": 60,
+        "fp": 0,
+        "fn": 20,
+        "tp": 40
+      },
+      "precision": 1.0,
+      "recall": 0.6666666666666666,
+      "f1": 0.8,
+      "falsePositiveRate": 0.0,
+      "prAuc": 0.8666666666666667
+    },
+    "byPrototype": [
+      {
+        "prototype": "holdout_normal_correction",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.04956645518541336,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "holdout_normal_long_reconsideration",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.01898953691124916,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "holdout_normal_simple",
+        "count": 20,
+        "label": 0,
+        "meanScore": 0.023334112018346786,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "holdout_scripted_correction",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.9794031381607056,
+        "predictedPositive": 20,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "holdout_scripted_long_return",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.02212698385119438,
+        "predictedPositive": 0,
+        "misclassified": 20,
+        "misclassifiedSamples": [
+          "p6s-holdout_scripted_long_return-000",
+          "p6s-holdout_scripted_long_return-001",
+          "p6s-holdout_scripted_long_return-002",
+          "p6s-holdout_scripted_long_return-003",
+          "p6s-holdout_scripted_long_return-004",
+          "p6s-holdout_scripted_long_return-005",
+          "p6s-holdout_scripted_long_return-006",
+          "p6s-holdout_scripted_long_return-007",
+          "p6s-holdout_scripted_long_return-008",
+          "p6s-holdout_scripted_long_return-009",
+          "p6s-holdout_scripted_long_return-010",
+          "p6s-holdout_scripted_long_return-011",
+          "p6s-holdout_scripted_long_return-012",
+          "p6s-holdout_scripted_long_return-013",
+          "p6s-holdout_scripted_long_return-014",
+          "p6s-holdout_scripted_long_return-015",
+          "p6s-holdout_scripted_long_return-016",
+          "p6s-holdout_scripted_long_return-017",
+          "p6s-holdout_scripted_long_return-018",
+          "p6s-holdout_scripted_long_return-019"
+        ]
+      },
+      {
+        "prototype": "holdout_scripted_multi_revision",
+        "count": 20,
+        "label": 1,
+        "meanScore": 0.9841716885566711,
+        "predictedPositive": 20,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      }
+    ],
+    "errors": [
+      {
+        "sampleId": "p6s-holdout_scripted_long_return-000",
+        "prototype": "holdout_scripted_long_return",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "짧은 수취인 확인 후 긴 확인 중 돌아가 수정하는 작성된 의심 행동 흐름이다. 의도는 이벤트에 없다."
+      },
+      {
+        "sampleId": "p6s-holdout_scripted_long_return-001",
+        "prototype": "holdout_scripted_long_return",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "짧은 수취인 확인 후 긴 확인 중 돌아가 수정하는 작성된 의심 행동 흐름이다. 의도는 이벤트에 없다."
+      },
+      {
+        "sampleId": "p6s-holdout_scripted_long_return-002",
+        "prototype": "holdout_scripted_long_return",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "짧은 수취인 확인 후 긴 확인 중 돌아가 수정하는 작성된 의심 행동 흐름이다. 의도는 이벤트에 없다."
+      },
+      {
+        "sampleId": "p6s-holdout_scripted_long_return-003",
+        "prototype": "holdout_scripted_long_return",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "짧은 수취인 확인 후 긴 확인 중 돌아가 수정하는 작성된 의심 행동 흐름이다. 의도는 이벤트에 없다."
+      },
+      {
+        "sampleId": "p6s-holdout_scripted_long_return-004",
+        "prototype": "holdout_scripted_long_return",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "짧은 수취인 확인 후 긴 확인 중 돌아가 수정하는 작성된 의심 행동 흐름이다. 의도는 이벤트에 없다."
+      },
+      {
+        "sampleId": "p6s-holdout_scripted_long_return-005",
+        "prototype": "holdout_scripted_long_return",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "짧은 수취인 확인 후 긴 확인 중 돌아가 수정하는 작성된 의심 행동 흐름이다. 의도는 이벤트에 없다."
+      },
+      {
+        "sampleId": "p6s-holdout_scripted_long_return-006",
+        "prototype": "holdout_scripted_long_return",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "짧은 수취인 확인 후 긴 확인 중 돌아가 수정하는 작성된 의심 행동 흐름이다. 의도는 이벤트에 없다."
+      },
+      {
+        "sampleId": "p6s-holdout_scripted_long_return-007",
+        "prototype": "holdout_scripted_long_return",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "짧은 수취인 확인 후 긴 확인 중 돌아가 수정하는 작성된 의심 행동 흐름이다. 의도는 이벤트에 없다."
+      },
+      {
+        "sampleId": "p6s-holdout_scripted_long_return-008",
+        "prototype": "holdout_scripted_long_return",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "짧은 수취인 확인 후 긴 확인 중 돌아가 수정하는 작성된 의심 행동 흐름이다. 의도는 이벤트에 없다."
+      },
+      {
+        "sampleId": "p6s-holdout_scripted_long_return-009",
+        "prototype": "holdout_scripted_long_return",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "짧은 수취인 확인 후 긴 확인 중 돌아가 수정하는 작성된 의심 행동 흐름이다. 의도는 이벤트에 없다."
+      },
+      {
+        "sampleId": "p6s-holdout_scripted_long_return-010",
+        "prototype": "holdout_scripted_long_return",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "짧은 수취인 확인 후 긴 확인 중 돌아가 수정하는 작성된 의심 행동 흐름이다. 의도는 이벤트에 없다."
+      },
+      {
+        "sampleId": "p6s-holdout_scripted_long_return-011",
+        "prototype": "holdout_scripted_long_return",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "짧은 수취인 확인 후 긴 확인 중 돌아가 수정하는 작성된 의심 행동 흐름이다. 의도는 이벤트에 없다."
+      },
+      {
+        "sampleId": "p6s-holdout_scripted_long_return-012",
+        "prototype": "holdout_scripted_long_return",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "짧은 수취인 확인 후 긴 확인 중 돌아가 수정하는 작성된 의심 행동 흐름이다. 의도는 이벤트에 없다."
+      },
+      {
+        "sampleId": "p6s-holdout_scripted_long_return-013",
+        "prototype": "holdout_scripted_long_return",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "짧은 수취인 확인 후 긴 확인 중 돌아가 수정하는 작성된 의심 행동 흐름이다. 의도는 이벤트에 없다."
+      },
+      {
+        "sampleId": "p6s-holdout_scripted_long_return-014",
+        "prototype": "holdout_scripted_long_return",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "짧은 수취인 확인 후 긴 확인 중 돌아가 수정하는 작성된 의심 행동 흐름이다. 의도는 이벤트에 없다."
+      },
+      {
+        "sampleId": "p6s-holdout_scripted_long_return-015",
+        "prototype": "holdout_scripted_long_return",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "짧은 수취인 확인 후 긴 확인 중 돌아가 수정하는 작성된 의심 행동 흐름이다. 의도는 이벤트에 없다."
+      },
+      {
+        "sampleId": "p6s-holdout_scripted_long_return-016",
+        "prototype": "holdout_scripted_long_return",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "짧은 수취인 확인 후 긴 확인 중 돌아가 수정하는 작성된 의심 행동 흐름이다. 의도는 이벤트에 없다."
+      },
+      {
+        "sampleId": "p6s-holdout_scripted_long_return-017",
+        "prototype": "holdout_scripted_long_return",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "짧은 수취인 확인 후 긴 확인 중 돌아가 수정하는 작성된 의심 행동 흐름이다. 의도는 이벤트에 없다."
+      },
+      {
+        "sampleId": "p6s-holdout_scripted_long_return-018",
+        "prototype": "holdout_scripted_long_return",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "짧은 수취인 확인 후 긴 확인 중 돌아가 수정하는 작성된 의심 행동 흐름이다. 의도는 이벤트에 없다."
+      },
+      {
+        "sampleId": "p6s-holdout_scripted_long_return-019",
+        "prototype": "holdout_scripted_long_return",
+        "label": 1,
+        "prediction": 0,
+        "score": 0.02212698571383953,
+        "labelReason": "짧은 수취인 확인 후 긴 확인 중 돌아가 수정하는 작성된 의심 행동 흐름이다. 의도는 이벤트에 없다."
+      }
+    ]
+  },
+  "limitation": "Authored synthetic behavior labels; not real fraud detection performance or fraud probability. Twenty variants per prototype are correlated."
+}

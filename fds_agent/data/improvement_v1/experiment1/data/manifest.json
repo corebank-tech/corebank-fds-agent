@@ -1,0 +1,184 @@
+{
+  "configVersion": "p6-improvement-v1-experiment1",
+  "featureVersion": "p6-behavior-v1",
+  "seed": 8962,
+  "targetRows": 400,
+  "actualRows": 400,
+  "splitCounts": {
+    "test": 120,
+    "train": 200,
+    "validation": 80
+  },
+  "behaviorLabelCounts": {
+    "0": 200,
+    "1": 200
+  },
+  "policyDecisionCounts": {
+    "CONTINUE": 360,
+    "HOLD(A)": 20,
+    "HOLD(B)": 20
+  },
+  "prototypeCounts": [
+    {
+      "id": "normal_single_transfer",
+      "split": "train",
+      "category": "ordinary",
+      "label": 0,
+      "count": 20
+    },
+    {
+      "id": "repeated_transfer_with_manual_reconsideration_and_late_committed_success",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 20
+    },
+    {
+      "id": "repeated_transfer_without_behavioral_hesitation",
+      "split": "train",
+      "category": "repeat_no_hesitation",
+      "label": 0,
+      "count": 20
+    },
+    {
+      "id": "normal_long_confirmation",
+      "split": "train",
+      "category": "ordinary",
+      "label": 0,
+      "count": 20
+    },
+    {
+      "id": "scripted_repeated_revisions",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 20
+    },
+    {
+      "id": "scripted_fast_amount_revisions",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 20
+    },
+    {
+      "id": "legitimate_amount_correction",
+      "split": "validation",
+      "category": "ordinary",
+      "label": 0,
+      "count": 20
+    },
+    {
+      "id": "normal_hidden_confirmation",
+      "split": "validation",
+      "category": "ordinary",
+      "label": 0,
+      "count": 20
+    },
+    {
+      "id": "scripted_step_oscillation",
+      "split": "validation",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 20
+    },
+    {
+      "id": "scripted_return_long_confirmation",
+      "split": "validation",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 20
+    },
+    {
+      "id": "normal_review_then_correct_twice",
+      "split": "train",
+      "category": "ordinary",
+      "label": 0,
+      "count": 20
+    },
+    {
+      "id": "normal_multiple_review_corrections",
+      "split": "train",
+      "category": "ordinary",
+      "label": 0,
+      "count": 20
+    },
+    {
+      "id": "scripted_rapid_double_correction",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 20
+    },
+    {
+      "id": "scripted_fast_multi_visit_revisions",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 20
+    },
+    {
+      "id": "holdout_normal_correction",
+      "split": "test",
+      "category": "ordinary",
+      "label": 0,
+      "count": 20
+    },
+    {
+      "id": "holdout_scripted_correction",
+      "split": "test",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 20
+    },
+    {
+      "id": "holdout_normal_long_reconsideration",
+      "split": "test",
+      "category": "ordinary",
+      "label": 0,
+      "count": 20
+    },
+    {
+      "id": "holdout_scripted_long_return",
+      "split": "test",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 20
+    },
+    {
+      "id": "holdout_normal_simple",
+      "split": "test",
+      "category": "ordinary",
+      "label": 0,
+      "count": 20
+    },
+    {
+      "id": "holdout_scripted_multi_revision",
+      "split": "test",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 20
+    }
+  ],
+  "modelInputOrder": [
+    "backCount",
+    "amountRevisionCount",
+    "confirmActiveSeconds",
+    "recipientConfirmSeconds",
+    "totalFlowSeconds"
+  ],
+  "configSha256": "e463080f4505392e2973981f3f3ef88001bb183becba27e7ed3d2bcd216a96d8",
+  "featureSchemaSha256": "ab7f4e85c35de026829d1c86a1f299e85800947145fe439e20bd313fc9894458",
+  "fixedFixtureSha256": {
+    "normal_transfer.json": "e7351dc4fce2a6804148efe96f85e713b7793334a73fab70bda7663dc10afc80",
+    "suspicious_behavior_transfer.json": "f85900bbef051ec748ea4b1bc6004fd5063f38d98f7f23f3a873661fa2eacae3",
+    "repeated_without_hesitation_transfer.json": "bed527d5f33347fed89c5e91b8be7559a46f4a88b946b4bc0bcea3a30a783b34"
+  },
+  "outputSha256": {
+    "generation_config.json": "e463080f4505392e2973981f3f3ef88001bb183becba27e7ed3d2bcd216a96d8",
+    "cases.jsonl": "4215218f6d96afe323e51173e6db29420fe9bee02da4ab4dbcb0a014b1a70a4d",
+    "features_train.csv": "bd56f4f5ecc2f31bf2ceb5fa4a56b79753ba5ff8a41a7025e0e8947cf1d3d0d8",
+    "features_validation.csv": "5510c70e8c41e6b850e39890a8b50489bec01df1ae0c89f569eda5176b154db0",
+    "features_test.csv": "cbce63f3007e4e248f112c4f59dc5107914f6f7d80bd99a0fb96f7be3d457ea5"
+  }
+}
