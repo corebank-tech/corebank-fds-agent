@@ -1,0 +1,232 @@
+{
+  "arm": "expanded",
+  "scaleConfigSha256": "a05f85750780230af2d907bffdc4859bebfc0095f12925db44ed2f59f39619ed",
+  "generationConfigSha256": "ca52e13c3321ced72f747620ce4e36c2f20990f20a766b58aff71992dc451cf1",
+  "dataManifestSha256": "f745c7e78566a3ac71d59cc10c3c0d7f086636bd9329ae22532161cef5e8ccbd",
+  "modelSha256": "c0e7d6b29b6ef6ca4f211b83851d1e9632b9347b5dd7b636400f0fe141c7fbfe",
+  "seed": 9050,
+  "modelSeed": 896,
+  "splitCounts": {
+    "test": 10000,
+    "train": 35000,
+    "validation": 5000
+  },
+  "prototypeCounts": [
+    {
+      "id": "normal_single_transfer",
+      "split": "train",
+      "category": "ordinary",
+      "label": 0,
+      "count": 2917
+    },
+    {
+      "id": "repeated_transfer_with_manual_reconsideration_and_late_committed_success",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 2917
+    },
+    {
+      "id": "repeated_transfer_without_behavioral_hesitation",
+      "split": "train",
+      "category": "repeat_no_hesitation",
+      "label": 0,
+      "count": 2917
+    },
+    {
+      "id": "normal_long_confirmation",
+      "split": "train",
+      "category": "ordinary",
+      "label": 0,
+      "count": 2917
+    },
+    {
+      "id": "scripted_repeated_revisions",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 2917
+    },
+    {
+      "id": "scripted_fast_amount_revisions",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 2917
+    },
+    {
+      "id": "normal_review_then_correct_twice",
+      "split": "train",
+      "category": "ordinary",
+      "label": 0,
+      "count": 2917
+    },
+    {
+      "id": "normal_multiple_review_corrections",
+      "split": "train",
+      "category": "ordinary",
+      "label": 0,
+      "count": 2916
+    },
+    {
+      "id": "scripted_rapid_double_correction",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 2917
+    },
+    {
+      "id": "scripted_fast_multi_visit_revisions",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 2916
+    },
+    {
+      "id": "normal_long_single_reconsideration",
+      "split": "train",
+      "category": "ordinary",
+      "label": 0,
+      "count": 2916
+    },
+    {
+      "id": "scripted_long_return_revision",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 2916
+    },
+    {
+      "id": "volume_val_careful_double_fix",
+      "split": "validation",
+      "category": "ordinary",
+      "label": 0,
+      "count": 1250
+    },
+    {
+      "id": "volume_val_rushed_double_fix",
+      "split": "validation",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 1250
+    },
+    {
+      "id": "volume_val_careful_long_return",
+      "split": "validation",
+      "category": "ordinary",
+      "label": 0,
+      "count": 1250
+    },
+    {
+      "id": "volume_val_rushed_long_return",
+      "split": "validation",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 1250
+    },
+    {
+      "id": "volume_test_careful_double_fix",
+      "split": "test",
+      "category": "ordinary",
+      "label": 0,
+      "count": 1250
+    },
+    {
+      "id": "volume_test_rushed_double_fix",
+      "split": "test",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 1250
+    },
+    {
+      "id": "volume_test_careful_long_return",
+      "split": "test",
+      "category": "ordinary",
+      "label": 0,
+      "count": 1250
+    },
+    {
+      "id": "volume_test_rushed_long_return",
+      "split": "test",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 1250
+    },
+    {
+      "id": "volume_test_hidden_confirmation",
+      "split": "test",
+      "category": "ordinary",
+      "label": 0,
+      "count": 1250
+    },
+    {
+      "id": "volume_test_multi_visit_revisions",
+      "split": "test",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 1250
+    },
+    {
+      "id": "volume_test_missing_active_review",
+      "split": "test",
+      "category": "ordinary",
+      "label": 0,
+      "count": 1250
+    },
+    {
+      "id": "volume_test_missing_active_revisions",
+      "split": "test",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 1250
+    }
+  ],
+  "featureVersion": "p6-behavior-v1",
+  "featureOrder": [
+    "backCount",
+    "amountRevisionCount",
+    "confirmActiveSeconds",
+    "recipientConfirmSeconds",
+    "totalFlowSeconds"
+  ],
+  "missing": {
+    "jsonMissingValue": null,
+    "csvMissingField": "",
+    "pandasReadCsv": {
+      "keep_default_na": false,
+      "na_values": [
+        ""
+      ]
+    },
+    "pandasNumericConversionErrors": "raise",
+    "modelMissingValue": "numpy.nan",
+    "inferenceNullTo": "numpy.nan",
+    "xgboostMissingParameter": "numpy.nan",
+    "imputation": "none",
+    "zeroIsMissing": false,
+    "featureOrder": "modelInputOrder",
+    "unavailableFlow": "Do not score an absent flow or an invalid feature vector; behaviorRiskScore is unavailable. Server policy B remains independent."
+  },
+  "modelParams": {
+    "max_depth": 2,
+    "min_child_weight": 1,
+    "reg_lambda": 1,
+    "learning_rate": 0.1,
+    "n_estimators": 40,
+    "objective": "binary:logistic",
+    "eval_metric": "logloss",
+    "missing": "numpy.nan",
+    "tree_method": "hist",
+    "n_jobs": 1,
+    "subsample": 1,
+    "colsample_bytree": 1
+  },
+  "threshold": 0.5,
+  "versions": {
+    "python": "3.11.7",
+    "numpy": "2.4.6",
+    "pandas": "3.1.0",
+    "scikitLearn": "1.9.1",
+    "xgboost": "3.2.0"
+  }
+}

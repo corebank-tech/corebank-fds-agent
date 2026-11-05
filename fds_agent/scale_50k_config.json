@@ -1,0 +1,44 @@
+{
+  "configVersion": "p6-scale-50k-v1",
+  "featureVersion": "p6-behavior-v1",
+  "seed": 9050,
+  "modelSeed": 896,
+  "threshold": 0.5,
+  "splits": {"train": 35000, "validation": 5000, "test": 10000},
+  "originalTrainCounts": {
+    "normal_single_transfer": 5834,
+    "repeated_transfer_without_behavioral_hesitation": 5833,
+    "normal_long_confirmation": 5833,
+    "repeated_transfer_with_manual_reconsideration_and_late_committed_success": 5834,
+    "scripted_repeated_revisions": 5833,
+    "scripted_fast_amount_revisions": 5833
+  },
+  "expandedTrainCounts": {
+    "normal_single_transfer": 2917,
+    "repeated_transfer_without_behavioral_hesitation": 2917,
+    "normal_long_confirmation": 2917,
+    "repeated_transfer_with_manual_reconsideration_and_late_committed_success": 2917,
+    "scripted_repeated_revisions": 2917,
+    "scripted_fast_amount_revisions": 2917,
+    "normal_review_then_correct_twice": 2917,
+    "normal_multiple_review_corrections": 2916,
+    "normal_long_single_reconsideration": 2916,
+    "scripted_rapid_double_correction": 2917,
+    "scripted_fast_multi_visit_revisions": 2916,
+    "scripted_long_return_revision": 2916
+  },
+  "evaluationPrototypes": [
+    {"id":"volume_val_careful_double_fix","split":"validation","count":1250,"category":"ordinary","label":0,"reason":"수취인을 길게 확인하고 돌아가 금액을 두 번 수정한 뒤 다시 확인하는 작성된 정상 정정 흐름이다. 실제 정정 동기는 관찰되지 않는다.","policyTemplate":"single","behavior":{"recipientSeconds":31,"activeMilliseconds":27000,"backCount":1,"revisionCount":2,"hiddenMilliseconds":0}},
+    {"id":"volume_val_rushed_double_fix","split":"validation","count":1250,"category":"scripted_suspicious","label":1,"reason":"짧은 수취인 확인 뒤 돌아가 금액을 연속 두 번 수정하는 작성된 의심 행동 흐름이다. 실제 의도는 관찰되지 않는다.","policyTemplate":"single","behavior":{"recipientSeconds":5,"activeMilliseconds":28000,"backCount":1,"revisionCount":2,"hiddenMilliseconds":0}},
+    {"id":"volume_val_careful_long_return","split":"validation","count":1250,"category":"ordinary","label":0,"reason":"수취인을 길게 확인하고 긴 확인 화면에서 한 번 돌아가 수정하는 작성된 정상 재검토 흐름이다.","policyTemplate":"single","behavior":{"recipientSeconds":33,"activeMilliseconds":76000,"backCount":1,"revisionCount":1,"hiddenMilliseconds":0}},
+    {"id":"volume_val_rushed_long_return","split":"validation","count":1250,"category":"scripted_suspicious","label":1,"reason":"짧게 수취인을 확인한 후 긴 확인 중 돌아가 수정하는 작성된 의심 행동 흐름이다.","policyTemplate":"single","behavior":{"recipientSeconds":6,"activeMilliseconds":99000,"backCount":1,"revisionCount":1,"hiddenMilliseconds":0}},
+    {"id":"volume_test_careful_double_fix","split":"test","count":1250,"category":"ordinary","label":0,"reason":"수취인을 충분히 확인한 후 한 번 돌아가 두 번 수정하는 작성된 정상 정정 흐름이다. 정정 동기는 기록되지 않는다.","policyTemplate":"single","behavior":{"recipientSeconds":38,"activeMilliseconds":28000,"backCount":1,"revisionCount":2,"hiddenMilliseconds":0}},
+    {"id":"volume_test_rushed_double_fix","split":"test","count":1250,"category":"scripted_suspicious","label":1,"reason":"매우 짧은 수취인 확인 후 돌아가 두 번 수정하는 작성된 의심 행동 흐름이다.","policyTemplate":"single","behavior":{"recipientSeconds":4,"activeMilliseconds":23000,"backCount":1,"revisionCount":2,"hiddenMilliseconds":0}},
+    {"id":"volume_test_careful_long_return","split":"test","count":1250,"category":"ordinary","label":0,"reason":"오래 수취인을 확인하고 긴 확인 중 한 번 돌아가 수정하는 작성된 정상 재검토 흐름이다.","policyTemplate":"single","behavior":{"recipientSeconds":37,"activeMilliseconds":88000,"backCount":1,"revisionCount":1,"hiddenMilliseconds":0}},
+    {"id":"volume_test_rushed_long_return","split":"test","count":1250,"category":"scripted_suspicious","label":1,"reason":"매우 짧게 수취인을 확인하고 긴 확인 중 한 번 돌아가 수정하는 작성된 의심 행동 흐름이다.","policyTemplate":"single","behavior":{"recipientSeconds":4,"activeMilliseconds":112000,"backCount":1,"revisionCount":1,"hiddenMilliseconds":0}},
+    {"id":"volume_test_hidden_confirmation","split":"test","count":1250,"category":"ordinary","label":0,"reason":"긴 hidden 구간은 활성 체류에 포함하지 않고 복귀·수정 없이 제출하는 작성된 정상 흐름이다.","policyTemplate":"single","behavior":{"recipientSeconds":19,"activeMilliseconds":34000,"backCount":0,"revisionCount":0,"hiddenMilliseconds":72000}},
+    {"id":"volume_test_multi_visit_revisions","split":"test","count":1250,"category":"scripted_suspicious","label":1,"reason":"짧은 수취인 확인 후 두 차례 확인 화면을 왕복하고 네 번 금액을 수정하는 작성된 의심 흐름이다.","policyTemplate":"single","behavior":{"recipientSeconds":5,"activeMilliseconds":24000,"backCount":2,"revisionCount":4,"hiddenMilliseconds":0}},
+    {"id":"volume_test_missing_active_review","split":"test","count":1250,"category":"ordinary","label":0,"reason":"수취인을 확인하고 한 번 돌아가 한 번 수정하는 작성된 정상 재검토 흐름이며 활성 체류값은 미확인이다.","policyTemplate":"single","behavior":{"recipientSeconds":29,"activeMilliseconds":null,"backCount":1,"revisionCount":1,"hiddenMilliseconds":0}},
+    {"id":"volume_test_missing_active_revisions","split":"test","count":1250,"category":"scripted_suspicious","label":1,"reason":"짧은 수취인 확인 후 한 번 돌아가 두 번 수정하는 작성된 의심 흐름이며 활성 체류 누락 자체는 라벨 근거가 아니다.","policyTemplate":"single","behavior":{"recipientSeconds":8,"activeMilliseconds":null,"backCount":1,"revisionCount":2,"hiddenMilliseconds":0}}
+  ]
+}

@@ -1,0 +1,455 @@
+{
+  "arm": "expanded",
+  "train": {
+    "metrics": {
+      "count": 35000,
+      "threshold": 0.5,
+      "confusionMatrix": {
+        "tn": 17500,
+        "fp": 0,
+        "fn": 0,
+        "tp": 17500
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "falsePositiveRate": 0.0,
+      "prAuc": 1.0
+    },
+    "byPrototype": [
+      {
+        "prototype": "normal_long_confirmation",
+        "count": 2917,
+        "label": 0,
+        "meanScore": 0.008955856785178185,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "normal_long_single_reconsideration",
+        "count": 2916,
+        "label": 0,
+        "meanScore": 0.008938116021454334,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "normal_multiple_review_corrections",
+        "count": 2916,
+        "label": 0,
+        "meanScore": 0.008938116021454334,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "normal_review_then_correct_twice",
+        "count": 2917,
+        "label": 0,
+        "meanScore": 0.008938116021454334,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "normal_single_transfer",
+        "count": 2917,
+        "label": 0,
+        "meanScore": 0.008967092260718346,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "repeated_transfer_with_manual_reconsideration_and_late_committed_success",
+        "count": 2917,
+        "label": 1,
+        "meanScore": 0.9911044836044312,
+        "predictedPositive": 2917,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "repeated_transfer_without_behavioral_hesitation",
+        "count": 2917,
+        "label": 0,
+        "meanScore": 0.008967092260718346,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scripted_fast_amount_revisions",
+        "count": 2917,
+        "label": 1,
+        "meanScore": 0.9911044836044312,
+        "predictedPositive": 2917,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scripted_fast_multi_visit_revisions",
+        "count": 2916,
+        "label": 1,
+        "meanScore": 0.9911044239997864,
+        "predictedPositive": 2916,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scripted_long_return_revision",
+        "count": 2916,
+        "label": 1,
+        "meanScore": 0.9911044239997864,
+        "predictedPositive": 2916,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scripted_rapid_double_correction",
+        "count": 2917,
+        "label": 1,
+        "meanScore": 0.9911044836044312,
+        "predictedPositive": 2917,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "scripted_repeated_revisions",
+        "count": 2917,
+        "label": 1,
+        "meanScore": 0.9911044836044312,
+        "predictedPositive": 2917,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      }
+    ],
+    "errors": []
+  },
+  "validation": {
+    "metrics": {
+      "count": 5000,
+      "threshold": 0.5,
+      "confusionMatrix": {
+        "tn": 2500,
+        "fp": 0,
+        "fn": 0,
+        "tp": 2500
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "falsePositiveRate": 0.0,
+      "prAuc": 1.0
+    },
+    "byPrototype": [
+      {
+        "prototype": "volume_val_careful_double_fix",
+        "count": 1250,
+        "label": 0,
+        "meanScore": 0.008938116021454334,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "volume_val_careful_long_return",
+        "count": 1250,
+        "label": 0,
+        "meanScore": 0.008938116021454334,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "volume_val_rushed_double_fix",
+        "count": 1250,
+        "label": 1,
+        "meanScore": 0.9911044836044312,
+        "predictedPositive": 1250,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "volume_val_rushed_long_return",
+        "count": 1250,
+        "label": 1,
+        "meanScore": 0.9911044836044312,
+        "predictedPositive": 1250,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      }
+    ],
+    "errors": []
+  },
+  "test": {
+    "metrics": {
+      "count": 10000,
+      "threshold": 0.5,
+      "confusionMatrix": {
+        "tn": 5000,
+        "fp": 0,
+        "fn": 0,
+        "tp": 5000
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "falsePositiveRate": 0.0,
+      "prAuc": 1.0
+    },
+    "byPrototype": [
+      {
+        "prototype": "volume_test_careful_double_fix",
+        "count": 1250,
+        "label": 0,
+        "meanScore": 0.008938116021454334,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "volume_test_careful_long_return",
+        "count": 1250,
+        "label": 0,
+        "meanScore": 0.008938116021454334,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "volume_test_hidden_confirmation",
+        "count": 1250,
+        "label": 0,
+        "meanScore": 0.008938116021454334,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "volume_test_missing_active_review",
+        "count": 1250,
+        "label": 0,
+        "meanScore": 0.008938116021454334,
+        "predictedPositive": 0,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "volume_test_missing_active_revisions",
+        "count": 1250,
+        "label": 1,
+        "meanScore": 0.9911044836044312,
+        "predictedPositive": 1250,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "volume_test_multi_visit_revisions",
+        "count": 1250,
+        "label": 1,
+        "meanScore": 0.9911044836044312,
+        "predictedPositive": 1250,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "volume_test_rushed_double_fix",
+        "count": 1250,
+        "label": 1,
+        "meanScore": 0.9911044836044312,
+        "predictedPositive": 1250,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      },
+      {
+        "prototype": "volume_test_rushed_long_return",
+        "count": 1250,
+        "label": 1,
+        "meanScore": 0.9911044836044312,
+        "predictedPositive": 1250,
+        "misclassified": 0,
+        "misclassifiedSamples": []
+      }
+    ],
+    "errors": []
+  },
+  "diversity": {
+    "train": {
+      "overall": {
+        "rows": 35000,
+        "uniqueFeatureVectors": 222,
+        "duplicateRows": 34778,
+        "duplicateRate": 0.9936571428571429
+      },
+      "byPrototype": {
+        "normal_long_confirmation": {
+          "rows": 2917,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 2897,
+          "duplicateRate": 0.9931436407267741
+        },
+        "normal_long_single_reconsideration": {
+          "rows": 2916,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 2896,
+          "duplicateRate": 0.9931412894375857
+        },
+        "normal_multiple_review_corrections": {
+          "rows": 2916,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 2896,
+          "duplicateRate": 0.9931412894375857
+        },
+        "normal_review_then_correct_twice": {
+          "rows": 2917,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 2897,
+          "duplicateRate": 0.9931436407267741
+        },
+        "normal_single_transfer": {
+          "rows": 2917,
+          "uniqueFeatureVectors": 21,
+          "duplicateRows": 2896,
+          "duplicateRate": 0.9928008227631128
+        },
+        "repeated_transfer_with_manual_reconsideration_and_late_committed_success": {
+          "rows": 2917,
+          "uniqueFeatureVectors": 21,
+          "duplicateRows": 2896,
+          "duplicateRate": 0.9928008227631128
+        },
+        "repeated_transfer_without_behavioral_hesitation": {
+          "rows": 2917,
+          "uniqueFeatureVectors": 21,
+          "duplicateRows": 2896,
+          "duplicateRate": 0.9928008227631128
+        },
+        "scripted_fast_amount_revisions": {
+          "rows": 2917,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 2897,
+          "duplicateRate": 0.9931436407267741
+        },
+        "scripted_fast_multi_visit_revisions": {
+          "rows": 2916,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 2896,
+          "duplicateRate": 0.9931412894375857
+        },
+        "scripted_long_return_revision": {
+          "rows": 2916,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 2896,
+          "duplicateRate": 0.9931412894375857
+        },
+        "scripted_rapid_double_correction": {
+          "rows": 2917,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 2897,
+          "duplicateRate": 0.9931436407267741
+        },
+        "scripted_repeated_revisions": {
+          "rows": 2917,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 2897,
+          "duplicateRate": 0.9931436407267741
+        }
+      }
+    },
+    "validation": {
+      "overall": {
+        "rows": 5000,
+        "uniqueFeatureVectors": 80,
+        "duplicateRows": 4920,
+        "duplicateRate": 0.984
+      },
+      "byPrototype": {
+        "volume_val_careful_double_fix": {
+          "rows": 1250,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 1230,
+          "duplicateRate": 0.984
+        },
+        "volume_val_careful_long_return": {
+          "rows": 1250,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 1230,
+          "duplicateRate": 0.984
+        },
+        "volume_val_rushed_double_fix": {
+          "rows": 1250,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 1230,
+          "duplicateRate": 0.984
+        },
+        "volume_val_rushed_long_return": {
+          "rows": 1250,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 1230,
+          "duplicateRate": 0.984
+        }
+      }
+    },
+    "test": {
+      "overall": {
+        "rows": 10000,
+        "uniqueFeatureVectors": 260,
+        "duplicateRows": 9740,
+        "duplicateRate": 0.974
+      },
+      "byPrototype": {
+        "volume_test_careful_double_fix": {
+          "rows": 1250,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 1230,
+          "duplicateRate": 0.984
+        },
+        "volume_test_careful_long_return": {
+          "rows": 1250,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 1230,
+          "duplicateRate": 0.984
+        },
+        "volume_test_hidden_confirmation": {
+          "rows": 1250,
+          "uniqueFeatureVectors": 100,
+          "duplicateRows": 1150,
+          "duplicateRate": 0.92
+        },
+        "volume_test_missing_active_review": {
+          "rows": 1250,
+          "uniqueFeatureVectors": 30,
+          "duplicateRows": 1220,
+          "duplicateRate": 0.976
+        },
+        "volume_test_missing_active_revisions": {
+          "rows": 1250,
+          "uniqueFeatureVectors": 30,
+          "duplicateRows": 1220,
+          "duplicateRate": 0.976
+        },
+        "volume_test_multi_visit_revisions": {
+          "rows": 1250,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 1230,
+          "duplicateRate": 0.984
+        },
+        "volume_test_rushed_double_fix": {
+          "rows": 1250,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 1230,
+          "duplicateRate": 0.984
+        },
+        "volume_test_rushed_long_return": {
+          "rows": 1250,
+          "uniqueFeatureVectors": 20,
+          "duplicateRows": 1230,
+          "duplicateRate": 0.984
+        }
+      }
+    }
+  }
+}

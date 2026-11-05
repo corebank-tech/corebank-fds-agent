@@ -1,0 +1,20 @@
+{
+  "configVersion": "p6-challenge-v1",
+  "featureVersion": "p6-behavior-v1",
+  "seed": 9077,
+  "threshold": 0.5,
+  "modelArm": "expanded",
+  "modelPath": "data/scale_50k_v1/expanded/model.json",
+  "modelSha256": "c0e7d6b29b6ef6ca4f211b83851d1e9632b9347b5dd7b636400f0fe141c7fbfe",
+  "countPerPrototype": 125,
+  "prototypes": [
+    {"id":"challenge_spaced_two_returns","label":0,"category":"ordinary","reason":"두 번의 확인 화면 복귀마다 금액을 한 번씩 수정하고 다음 확인 화면으로 진행한다. 수정이 방문 사이에 분산된 관찰 가능한 행동 양식이다.","policyTemplate":"single","pairSource":"challenge_shared_two_returns","behavior":{"recipientSeconds":26,"activeMilliseconds":48000,"backCount":2,"revisionCount":2,"hiddenMilliseconds":0}},
+    {"id":"challenge_burst_then_empty_return","label":1,"category":"scripted_suspicious","reason":"첫 확인 화면 복귀 직후 0.5초 간격으로 금액 수정을 두 번 몰아서 완료하고, 두 번째 복귀 뒤에는 수정 없이 재진입하는 관찰 가능한 급격한 조작 양식이다.","policyTemplate":"single","pairSource":"challenge_shared_two_returns","editTiming":"burst_after_first_back","behavior":{"recipientSeconds":26,"activeMilliseconds":48000,"backCount":2,"revisionCount":2,"hiddenMilliseconds":0}},
+    {"id":"challenge_single_careful_correction","label":0,"category":"ordinary","reason":"수취인을 오래 확인한 뒤 확인 화면에서 한 번 복귀해 한 번만 금액을 수정하고 다시 긴 확인을 거친다.","policyTemplate":"single","behavior":{"recipientSeconds":21,"activeMilliseconds":53000,"backCount":1,"revisionCount":1,"hiddenMilliseconds":0}},
+    {"id":"challenge_rapid_four_edits","label":1,"category":"scripted_suspicious","reason":"짧은 수취인 확인 뒤 한 번 복귀해 금액 수정을 연속 네 번 완료하는 반복 조작 양식이다.","policyTemplate":"single","behavior":{"recipientSeconds":8,"activeMilliseconds":37000,"backCount":1,"revisionCount":4,"hiddenMilliseconds":0}},
+    {"id":"challenge_hidden_no_revision","label":0,"category":"ordinary","reason":"확인 화면의 hidden 구간은 활성 체류에서 제외하고 단계 복귀나 금액 수정 없이 제출한다.","policyTemplate":"single","behavior":{"recipientSeconds":17,"activeMilliseconds":31000,"backCount":0,"revisionCount":0,"hiddenMilliseconds":82000}},
+    {"id":"challenge_three_returns_three_edits","label":1,"category":"scripted_suspicious","reason":"수취인을 짧게 확인하고 확인 화면에서 세 번 복귀하며 매번 금액 수정을 완료하는 반복 왕복 양식이다.","policyTemplate":"single","behavior":{"recipientSeconds":8,"activeMilliseconds":44000,"backCount":3,"revisionCount":3,"hiddenMilliseconds":0}},
+    {"id":"challenge_missing_single_review","label":0,"category":"ordinary","reason":"수취인을 확인한 뒤 한 번 복귀해 한 번 수정하며 활성 체류는 미확인이다. 결측 자체는 라벨 근거가 아니다.","policyTemplate":"single","behavior":{"recipientSeconds":23,"activeMilliseconds":null,"backCount":1,"revisionCount":1,"hiddenMilliseconds":0}},
+    {"id":"challenge_missing_repeated_edits","label":1,"category":"scripted_suspicious","reason":"짧은 수취인 확인 뒤 두 번 복귀하고 금액을 세 번 수정하는 반복 조작이며 활성 체류 결측은 라벨 근거가 아니다.","policyTemplate":"single","behavior":{"recipientSeconds":9,"activeMilliseconds":null,"backCount":2,"revisionCount":3,"hiddenMilliseconds":0}}
+  ]
+}

@@ -4,6 +4,8 @@ The policy annotations are independently calculated reference expectations.
 They are not model labels and this module does not implement the server hook.
 """
 
+# 시드와 원형 설정에서 원본 행동 사건과 flow별 피처 CSV를 재생성한다.
+
 from __future__ import annotations
 
 import argparse

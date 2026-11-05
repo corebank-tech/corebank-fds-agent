@@ -58,3 +58,39 @@ Python 3.11 이상에서 표준 라이브러리만으로 사건 JSONL과 flow별
 ```
 
 출력 폴더의 `baseline/`과 `expanded/`에 각각 JSONL·CSV·모델·설정·평가가 있으며 상위 `comparison.json`과 `performance.json`에 비교 결과와 자원 측정값이 있다. 실행기는 기존 출력 덮어쓰기를 거부한다. 합성 데이터 분류 성능을 실제 사기 탐지 성능으로 해석하지 않는다.
+
+## 5만 건 행동 원형 확장 비교
+
+각 모델에 총 50,000건(학습 35,000·공통 검증 5,000·공통 시험 10,000)을 생성한다. [사전 계획](docs/phase2/p6_fds_50k_comparison_plan.md), [설정](fds_agent/scale_50k_config.json), [실측·재현 문서](docs/phase2/p6_fds_50k_comparison_reproduction.md)를 참고한다.
+
+```powershell
+.venv/Scripts/python.exe -m pip install -r requirements-model.txt
+.venv/Scripts/python.exe -m fds_agent.scale_50k --config fds_agent/scale_50k_config.json --output fds_agent/data/scale_50k_v1
+.venv/Scripts/python.exe -m unittest discover -s tests -v
+```
+
+`fds_agent/data/scale_50k_v1/`의 `baseline/`·`expanded/`에 별도 JSONL·CSV·모델·평가 결과가 있고 상위 `comparison.json`·`performance.json`에 비교·자원 측정이 있다. 같은 출력 경로에 재실행하면 덮어쓰기 대신 오류를 낸다.
+
+## 5만 건 확장 모델 추가 난도 평가
+
+저장된 확장 모델을 재학습하지 않고 새 행동 사건 1,000건에 추론한다. [사전 계획](docs/phase2/p6_fds_challenge_evaluation_plan.md), [설정](fds_agent/challenge_config.json), [재현·결과](docs/phase2/p6_fds_challenge_evaluation_reproduction.md)를 참고한다.
+
+```powershell
+.venv/Scripts/python.exe -m pip install -r requirements-model.txt
+.venv/Scripts/python.exe -m fds_agent.challenge --config fds_agent/challenge_config.json --output fds_agent/data/challenge_v1
+.venv/Scripts/python.exe -m unittest discover -s tests -v
+```
+
+`fds_agent/data/challenge_v1/`에 사건 JSONL, 피처·예측 CSV, 매니페스트와 평가 결과가 있다. 기존 5만 건 모델·데이터·시험 결과는 그대로 유지한다.
+
+## 5만 건 난도 사례 학습 추가 비교
+
+기존 12원형 모델의 학습 35,000건과, 기존 12원형 34,000건에 난도 사례 1,000건을 추가해 학습한 새 모델을 **동일한 새 검증 5,000건·시험 10,000건**에서 비교한다. 기존 난도 사건은 새 모델의 학습 입력이므로 기존 난도 평가 점수를 독립 평가로 사용하지 않는다. [사전 계획](docs/phase2/p6_fds_challenge_training_plan.md), [설정](fds_agent/challenge_training_config.json), [재현·결과](docs/phase2/p6_fds_challenge_training_reproduction.md)를 참고한다.
+
+```powershell
+.venv/Scripts/python.exe -m pip install -r requirements-model.txt
+.venv/Scripts/python.exe -m fds_agent.challenge_training --config fds_agent/challenge_training_config.json --output fds_agent/data/challenge_training_v1
+.venv/Scripts/python.exe -m unittest discover -s tests -p test_challenge_training.py -v
+```
+
+새 `fds_agent/data/challenge_training_v1/`의 `data/`에 사건 JSONL과 분할별 피처 CSV, 매니페스트를 저장하고 상위에 새 모델·학습 설정·평가 결과를 저장한다. 기존 5만 건 및 난도 평가 파일은 읽기 전용 소스로 사용한다.

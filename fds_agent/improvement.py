@@ -1,5 +1,7 @@
 """Run the predeclared two-stage #896 synthetic data experiment."""
 
+# 사전 고정한 두 단계의 학습 원형 추가 실험을 재현한다.
+
 from __future__ import annotations
 
 import argparse

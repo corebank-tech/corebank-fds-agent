@@ -1,0 +1,170 @@
+{
+  "configVersion": "p6-scale-50k-v1-baseline",
+  "featureVersion": "p6-behavior-v1",
+  "seed": 9050,
+  "targetRows": 50000,
+  "actualRows": 50000,
+  "splitCounts": {
+    "test": 10000,
+    "train": 35000,
+    "validation": 5000
+  },
+  "behaviorLabelCounts": {
+    "0": 25000,
+    "1": 25000
+  },
+  "policyDecisionCounts": {
+    "CONTINUE": 38333,
+    "HOLD(A)": 5834,
+    "HOLD(B)": 5833
+  },
+  "prototypeCounts": [
+    {
+      "id": "normal_single_transfer",
+      "split": "train",
+      "category": "ordinary",
+      "label": 0,
+      "count": 5834
+    },
+    {
+      "id": "repeated_transfer_with_manual_reconsideration_and_late_committed_success",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 5834
+    },
+    {
+      "id": "repeated_transfer_without_behavioral_hesitation",
+      "split": "train",
+      "category": "repeat_no_hesitation",
+      "label": 0,
+      "count": 5833
+    },
+    {
+      "id": "normal_long_confirmation",
+      "split": "train",
+      "category": "ordinary",
+      "label": 0,
+      "count": 5833
+    },
+    {
+      "id": "scripted_repeated_revisions",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 5833
+    },
+    {
+      "id": "scripted_fast_amount_revisions",
+      "split": "train",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 5833
+    },
+    {
+      "id": "volume_val_careful_double_fix",
+      "split": "validation",
+      "category": "ordinary",
+      "label": 0,
+      "count": 1250
+    },
+    {
+      "id": "volume_val_rushed_double_fix",
+      "split": "validation",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 1250
+    },
+    {
+      "id": "volume_val_careful_long_return",
+      "split": "validation",
+      "category": "ordinary",
+      "label": 0,
+      "count": 1250
+    },
+    {
+      "id": "volume_val_rushed_long_return",
+      "split": "validation",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 1250
+    },
+    {
+      "id": "volume_test_careful_double_fix",
+      "split": "test",
+      "category": "ordinary",
+      "label": 0,
+      "count": 1250
+    },
+    {
+      "id": "volume_test_rushed_double_fix",
+      "split": "test",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 1250
+    },
+    {
+      "id": "volume_test_careful_long_return",
+      "split": "test",
+      "category": "ordinary",
+      "label": 0,
+      "count": 1250
+    },
+    {
+      "id": "volume_test_rushed_long_return",
+      "split": "test",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 1250
+    },
+    {
+      "id": "volume_test_hidden_confirmation",
+      "split": "test",
+      "category": "ordinary",
+      "label": 0,
+      "count": 1250
+    },
+    {
+      "id": "volume_test_multi_visit_revisions",
+      "split": "test",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 1250
+    },
+    {
+      "id": "volume_test_missing_active_review",
+      "split": "test",
+      "category": "ordinary",
+      "label": 0,
+      "count": 1250
+    },
+    {
+      "id": "volume_test_missing_active_revisions",
+      "split": "test",
+      "category": "scripted_suspicious",
+      "label": 1,
+      "count": 1250
+    }
+  ],
+  "modelInputOrder": [
+    "backCount",
+    "amountRevisionCount",
+    "confirmActiveSeconds",
+    "recipientConfirmSeconds",
+    "totalFlowSeconds"
+  ],
+  "configSha256": "b4bbccd983daf8d952b4ae4113b6ac8fce231689ec3be2acc87b8732a5925cb7",
+  "featureSchemaSha256": "ab7f4e85c35de026829d1c86a1f299e85800947145fe439e20bd313fc9894458",
+  "fixedFixtureSha256": {
+    "normal_transfer.json": "e7351dc4fce2a6804148efe96f85e713b7793334a73fab70bda7663dc10afc80",
+    "suspicious_behavior_transfer.json": "f85900bbef051ec748ea4b1bc6004fd5063f38d98f7f23f3a873661fa2eacae3",
+    "repeated_without_hesitation_transfer.json": "bed527d5f33347fed89c5e91b8be7559a46f4a88b946b4bc0bcea3a30a783b34"
+  },
+  "outputSha256": {
+    "generation_config.json": "b4bbccd983daf8d952b4ae4113b6ac8fce231689ec3be2acc87b8732a5925cb7",
+    "cases.jsonl": "9ba87cec357064e0fc1caa370abd2ebeef348c6b19270c4d9c5aca0034d67597",
+    "features_train.csv": "cb380fa3737a7f70bf8bea10957f98c2c87caa78b6082da850da9aa11d0df22a",
+    "features_validation.csv": "46259da2f1536ddc691c1828df7922ef5da088ee32ae292287a3f3f605dcaa47",
+    "features_test.csv": "ec92b885b6aa638fa1324ee4d736dda4c515bdcd238b6ec164ea82b4663242be"
+  }
+}

@@ -1,5 +1,7 @@
 """Reproducible #896 XGBoost training on the frozen #895 synthetic split."""
 
+# 고정된 피처 순서와 데이터 분할로 행동 모델을 학습·평가한다.
+
 from __future__ import annotations
 
 import argparse

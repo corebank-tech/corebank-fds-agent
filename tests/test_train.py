@@ -1,5 +1,7 @@
 """Regression checks for the frozen #896 training pipeline."""
 
+# 학습 입력의 순서·결측값과 모델 재현성을 검증한다.
+
 import json
 import tempfile
 import unittest

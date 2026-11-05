@@ -1,5 +1,7 @@
 """Contract and reproducibility checks for issue #895 synthetic data."""
 
+# 합성 사건의 계약 정합성·경계 계산·분할 누출을 검증한다.
+
 import csv
 import hashlib
 import json

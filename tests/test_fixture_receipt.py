@@ -1,5 +1,7 @@
 """Validate the server receipt metadata of the three fixed behavior cases."""
 
+# 세 고정 사건의 서버 수신 시각과 이벤트 허용 경계를 검증한다.
+
 import json
 import unittest
 from datetime import datetime, timedelta

@@ -1,0 +1,99 @@
+{
+  "counts": {
+    "train": 35000,
+    "validation": 5000,
+    "test": 10000
+  },
+  "labelCounts": {
+    "train": {
+      "0": 17500,
+      "1": 17500
+    },
+    "validation": {
+      "0": 2500,
+      "1": 2500
+    },
+    "test": {
+      "0": 5000,
+      "1": 5000
+    }
+  },
+  "prototypes": {
+    "train": [
+      "challenge_burst_then_empty_return",
+      "challenge_hidden_no_revision",
+      "challenge_missing_repeated_edits",
+      "challenge_missing_single_review",
+      "challenge_rapid_four_edits",
+      "challenge_single_careful_correction",
+      "challenge_spaced_two_returns",
+      "challenge_three_returns_three_edits",
+      "normal_long_confirmation",
+      "normal_long_single_reconsideration",
+      "normal_multiple_review_corrections",
+      "normal_review_then_correct_twice",
+      "normal_single_transfer",
+      "repeated_transfer_with_manual_reconsideration_and_late_committed_success",
+      "repeated_transfer_without_behavioral_hesitation",
+      "scripted_fast_amount_revisions",
+      "scripted_fast_multi_visit_revisions",
+      "scripted_long_return_revision",
+      "scripted_rapid_double_correction",
+      "scripted_repeated_revisions"
+    ],
+    "validation": [
+      "ct_val_burst_three_first",
+      "ct_val_fast_four_edits",
+      "ct_val_hidden_no_edit",
+      "ct_val_spread_three_visits"
+    ],
+    "test": [
+      "ct_test_burst_two_first",
+      "ct_test_long_single_review",
+      "ct_test_missing_multi_fix",
+      "ct_test_missing_one_fix",
+      "ct_test_patient_hidden",
+      "ct_test_quick_four_edits",
+      "ct_test_short_single_return",
+      "ct_test_spread_two_visits"
+    ]
+  },
+  "originalTrainRetained": {
+    "normal_single_transfer": 2833,
+    "repeated_transfer_without_behavioral_hesitation": 2833,
+    "normal_long_confirmation": 2834,
+    "repeated_transfer_with_manual_reconsideration_and_late_committed_success": 2833,
+    "scripted_repeated_revisions": 2833,
+    "scripted_fast_amount_revisions": 2834,
+    "normal_review_then_correct_twice": 2834,
+    "normal_multiple_review_corrections": 2833,
+    "normal_long_single_reconsideration": 2833,
+    "scripted_rapid_double_correction": 2834,
+    "scripted_fast_multi_visit_revisions": 2833,
+    "scripted_long_return_revision": 2833
+  },
+  "challengeTrainCounts": {
+    "challenge_spaced_two_returns": 125,
+    "challenge_burst_then_empty_return": 125,
+    "challenge_single_careful_correction": 125,
+    "challenge_rapid_four_edits": 125,
+    "challenge_hidden_no_revision": 125,
+    "challenge_three_returns_three_edits": 125,
+    "challenge_missing_single_review": 125,
+    "challenge_missing_repeated_edits": 125
+  },
+  "generationSeconds": 113.88173129999996,
+  "pythonPeakBytes": 13660040,
+  "fileBytes": {
+    "cases.jsonl": 156734749,
+    "features_train.csv": 11316456,
+    "features_validation.csv": 1327698,
+    "features_test.csv": 2810447
+  },
+  "fileSha256": {
+    "cases.jsonl": "f39c7aea63d3f2946928ce905fd3c17b16d2ece90f3319f4086bdacee1e476e7",
+    "features_train.csv": "36e9e26872abaa8058128b17cdc6ed90861e80a234bfb5f0e5590c42e6da4dc4",
+    "features_validation.csv": "3d07f5545379de13f1cb37b516ff6ce984adc4c8608479b64afa580c827804ba",
+    "features_test.csv": "387a7729860b3f4de9071905f7c323a45bda43c8eef3c0afe5615982e6bf8be2"
+  }
+}

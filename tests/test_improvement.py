@@ -1,5 +1,7 @@
 """Reproduction and isolation checks for the two predeclared data experiments."""
 
+# 데이터 개선 단계가 재현되고 기존 산출물과 분리되는지 확인한다.
+
 import json
 import tempfile
 import unittest

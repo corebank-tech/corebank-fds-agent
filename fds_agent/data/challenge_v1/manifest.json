@@ -1,0 +1,28 @@
+{
+  "configVersion": "p6-challenge-v1",
+  "configSha256": "eb9e059b7c855a705132878926c2388e776bfb6dc62e24f8dd5ef65d58756caf",
+  "featureSchemaSha256": "ab7f4e85c35de026829d1c86a1f299e85800947145fe439e20bd313fc9894458",
+  "modelSha256": "c0e7d6b29b6ef6ca4f211b83851d1e9632b9347b5dd7b636400f0fe141c7fbfe",
+  "trainingConfigSha256": "d042ed631ddfe7bdfa0bc17d2696159b3d1b9090f2ab946546b8dc5dc728e329",
+  "seed": 9077,
+  "count": 1000,
+  "labelCounts": {
+    "0": 500,
+    "1": 500
+  },
+  "prototypeCounts": {
+    "challenge_spaced_two_returns": 125,
+    "challenge_burst_then_empty_return": 125,
+    "challenge_single_careful_correction": 125,
+    "challenge_rapid_four_edits": 125,
+    "challenge_hidden_no_revision": 125,
+    "challenge_three_returns_three_edits": 125,
+    "challenge_missing_single_review": 125,
+    "challenge_missing_repeated_edits": 125
+  },
+  "outputSha256": {
+    "cases.jsonl": "0a32c88ec3f6ab812493f908aee80b34514760e056eb02d1d092eb98e05c616f",
+    "features_challenge.csv": "e3110862d892cb212ab0a4a2bc36798d85e40493f2f2d43eca4282d3266e1d4a",
+    "predictions.csv": "150cfb6b177ce67d7c83880e578c3aa4ffee1d4455a294a8352b4c7666b127b1"
+  }
+}

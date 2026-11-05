@@ -1,0 +1,133 @@
+{
+  "configVersion": "p6-scale-50k-v1",
+  "configSha256": "a05f85750780230af2d907bffdc4859bebfc0095f12925db44ed2f59f39619ed",
+  "featureVersion": "p6-behavior-v1",
+  "seed": 9050,
+  "modelSeed": 896,
+  "threshold": 0.5,
+  "selectionRule": "Expanded only if validation FPR <= baseline FPR and F1 > baseline F1",
+  "selected": "expanded",
+  "improvedOnValidation": true,
+  "sameValidationAndTestCsv": true,
+  "limitation": "Authored synthetic behavior labels; repeated variants are correlated and do not represent independent fraud cases.",
+  "arms": {
+    "baseline": {
+      "rows": {
+        "test": 10000,
+        "train": 35000,
+        "validation": 5000
+      },
+      "validation": {
+        "count": 5000,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 1250,
+          "fp": 1250,
+          "fn": 1250,
+          "tp": 1250
+        },
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "falsePositiveRate": 0.5,
+        "prAuc": 0.5
+      },
+      "test": {
+        "count": 10000,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 3750,
+          "fp": 1250,
+          "fn": 1250,
+          "tp": 3750
+        },
+        "precision": 0.75,
+        "recall": 0.75,
+        "f1": 0.75,
+        "falsePositiveRate": 0.25,
+        "prAuc": 0.6875
+      },
+      "diversity": {
+        "train": {
+          "rows": 35000,
+          "uniqueFeatureVectors": 102,
+          "duplicateRows": 34898,
+          "duplicateRate": 0.9970857142857142
+        },
+        "validation": {
+          "rows": 5000,
+          "uniqueFeatureVectors": 80,
+          "duplicateRows": 4920,
+          "duplicateRate": 0.984
+        },
+        "test": {
+          "rows": 10000,
+          "uniqueFeatureVectors": 260,
+          "duplicateRows": 9740,
+          "duplicateRate": 0.974
+        }
+      },
+      "modelSha256": "882b29d17bdf1ef4d7412f57df75c635a1587a4c0f4dd4eee21ab0c15ff5b5d6",
+      "manifestSha256": "b0edbf62dd2e173da5eeebc6f2e574c4fbe43e5b11aa66fe18dadb069b1bc23b"
+    },
+    "expanded": {
+      "rows": {
+        "test": 10000,
+        "train": 35000,
+        "validation": 5000
+      },
+      "validation": {
+        "count": 5000,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 2500,
+          "fp": 0,
+          "fn": 0,
+          "tp": 2500
+        },
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 1.0
+      },
+      "test": {
+        "count": 10000,
+        "threshold": 0.5,
+        "confusionMatrix": {
+          "tn": 5000,
+          "fp": 0,
+          "fn": 0,
+          "tp": 5000
+        },
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "falsePositiveRate": 0.0,
+        "prAuc": 1.0
+      },
+      "diversity": {
+        "train": {
+          "rows": 35000,
+          "uniqueFeatureVectors": 222,
+          "duplicateRows": 34778,
+          "duplicateRate": 0.9936571428571429
+        },
+        "validation": {
+          "rows": 5000,
+          "uniqueFeatureVectors": 80,
+          "duplicateRows": 4920,
+          "duplicateRate": 0.984
+        },
+        "test": {
+          "rows": 10000,
+          "uniqueFeatureVectors": 260,
+          "duplicateRows": 9740,
+          "duplicateRate": 0.974
+        }
+      },
+      "modelSha256": "c0e7d6b29b6ef6ca4f211b83851d1e9632b9347b5dd7b636400f0fe141c7fbfe",
+      "manifestSha256": "f745c7e78566a3ac71d59cc10c3c0d7f086636bd9329ae22532161cef5e8ccbd"
+    }
+  }
+}

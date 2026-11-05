@@ -1,5 +1,7 @@
 """Reproducible 10,000-row comparison of six versus twelve training prototypes."""
 
+# 같은 평가 사건으로 학습 원형 6개와 12개의 분류 결과를 비교한다.
+
 from __future__ import annotations
 
 import argparse

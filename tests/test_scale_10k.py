@@ -1,5 +1,7 @@
 """Check the predeclared 10k comparison design without regenerating large data."""
 
+# 대량 재생성 없이 두 실험군의 건수·라벨·원형 배분을 확인한다.
+
 import json
 import unittest
 from collections import Counter
