@@ -1,0 +1,9 @@
+{
+  "modelPath": "data/scale_50k_v1/expanded/model.json",
+  "trainingConfigPath": "data/scale_50k_v1/expanded/training_config.json",
+  "featureSchemaPath": "feature_schema.json",
+  "modelVersion": "p6-scale-50k-expanded-v1",
+  "modelSha256": "c0e7d6b29b6ef6ca4f211b83851d1e9632b9347b5dd7b636400f0fe141c7fbfe",
+  "featureSchemaSha256": "ab7f4e85c35de026829d1c86a1f299e85800947145fe439e20bd313fc9894458",
+  "featureVersion": "p6-behavior-v1"
+}

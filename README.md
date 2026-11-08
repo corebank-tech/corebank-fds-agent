@@ -94,3 +94,12 @@ Python 3.11 이상에서 표준 라이브러리만으로 사건 JSONL과 flow별
 ```
 
 새 `fds_agent/data/challenge_training_v1/`의 `data/`에 사건 JSONL과 분할별 피처 CSV, 매니페스트를 저장하고 상위에 새 모델·학습 설정·평가 결과를 저장한다. 기존 5만 건 및 난도 평가 파일은 읽기 전용 소스로 사용한다.
+
+## A2-2 저장 모델 추론
+
+난도 사례 학습 비교에서 선택된 기존 12원형 50k 확장 모델을 사용한다. [추론 설정](fds_agent/inference_config.json)에 모델 경로·버전·해시를 고정했고, [재현 문서](docs/phase2/p6_fds_a2_inference_reproduction.md)에 입력 계약, 호출 예시와 검증 방법을 기록했다.
+
+```powershell
+.venv/Scripts/python.exe -m pip install -r requirements-model.txt
+.venv/Scripts/python.exe -m unittest discover -s tests -p test_inference.py -v
+```
