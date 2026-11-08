@@ -1,0 +1,122 @@
+import time
+import unittest
+
+from fastapi.testclient import TestClient
+
+from fds_agent.api import PATH, create_app
+from fds_agent.inference import InferenceFailed, ModelCorrupt, ModelMissing
+
+
+TOKEN = "test-only-score-token"
+AUTH = {"Authorization": f"Bearer {TOKEN}"}
+REQUEST = {
+    "transferHoldId": 123,
+    "flowId": "3f1c2b7e-8a4d-4f0e-9c1a-2b6d5e7f8a90",
+    "featureVersion": "p6-behavior-v1",
+    "features": {
+        "backCount": 1,
+        "amountRevisionCount": 2,
+        "confirmActiveSeconds": 71,
+        "recipientConfirmSeconds": 15,
+        "totalFlowSeconds": 100,
+    },
+}
+
+
+class ApiTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.client = TestClient(create_app(service_token=TOKEN))
+
+    def assert_error(self, response, status, code):
+        self.assertEqual(response.status_code, status)
+        body = response.json()
+        self.assertEqual(body["code"], code)
+        self.assertEqual(body["data"], None)
+        self.assertEqual(set(body), {"code", "message", "data"})
+        self.assertNotIn(TOKEN, response.text)
+
+    def test_success_and_nullable_features(self):
+        response = self.client.post(PATH, headers=AUTH, json=REQUEST)
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["code"], "0000")
+        self.assertEqual(body["data"]["transferHoldId"], 123)
+        self.assertEqual(body["data"]["flowId"], REQUEST["flowId"])
+        self.assertEqual(body["data"]["modelVersion"], "p6-scale-50k-expanded-v1")
+        self.assertEqual(body["data"]["featureVersion"], "p6-behavior-v1")
+        self.assertTrue(0 <= body["data"]["behaviorRiskScore"] <= 1)
+        nullable = {**REQUEST, "features": {**REQUEST["features"],
+                    "confirmActiveSeconds": None, "recipientConfirmSeconds": None}}
+        self.assertEqual(self.client.post(PATH, headers=AUTH, json=nullable).status_code, 200)
+
+    def test_authentication_precedes_input_validation(self):
+        for headers in ({}, {"Authorization": "Bearer wrong"},
+                        {"Authorization": TOKEN}, {"Authorization": "Bearer "}):
+            with self.subTest(headers=headers):
+                self.assert_error(self.client.post(PATH, headers=headers, json={}),
+                                  401, "SCORE_UNAUTHORIZED")
+
+    def test_invalid_request_never_returns_422(self):
+        invalid = [
+            {**REQUEST, "features": {**REQUEST["features"], "backCount": "1"}},
+            {**REQUEST, "features": {**REQUEST["features"], "backCount": None}},
+            {**REQUEST, "features": {**REQUEST["features"], "totalFlowSeconds": 10**400}},
+            {**REQUEST, "features": {**REQUEST["features"], "extra": 1}},
+            {**REQUEST, "features": {key: value for key, value in REQUEST["features"].items()
+                                     if key != "totalFlowSeconds"}},
+            {**REQUEST, "flowId": "no-flow"},
+            {**REQUEST, "transferHoldId": True},
+            {**REQUEST, "extra": 1},
+            {},
+        ]
+        for body in invalid:
+            with self.subTest(body=body):
+                self.assert_error(self.client.post(PATH, headers=AUTH, json=body),
+                                  400, "SCORE_INVALID_REQUEST")
+        self.assert_error(self.client.post(PATH, headers=AUTH, content="{"),
+                          400, "SCORE_INVALID_REQUEST")
+
+    def test_version_mismatch(self):
+        self.assert_error(self.client.post(PATH, headers=AUTH,
+                          json={**REQUEST, "featureVersion": "old"}),
+                          409, "SCORE_FEATURE_VERSION_MISMATCH")
+
+    def test_missing_model(self):
+        def missing():
+            raise ModelMissing("private path")
+        client = TestClient(create_app(scorer_factory=missing, service_token=TOKEN))
+        self.assert_error(client.post(PATH, headers=AUTH, json=REQUEST),
+                          503, "SCORE_MODEL_UNAVAILABLE")
+        def corrupt():
+            raise ModelCorrupt("private model detail")
+        client = TestClient(create_app(scorer_factory=corrupt, service_token=TOKEN))
+        self.assert_error(client.post(PATH, headers=AUTH, json=REQUEST),
+                          503, "SCORE_MODEL_UNAVAILABLE")
+
+    def test_failure_and_timeout(self):
+        class FailingScorer:
+            def predict(self, _):
+                raise InferenceFailed("private model detail")
+        class SlowScorer:
+            def predict(self, _):
+                time.sleep(0.1)
+                return {"unused": True}
+        failed = TestClient(create_app(scorer_factory=FailingScorer, service_token=TOKEN))
+        self.assert_error(failed.post(PATH, headers=AUTH, json=REQUEST),
+                          500, "SCORE_INFERENCE_FAILED")
+        slow = TestClient(create_app(scorer_factory=SlowScorer, service_token=TOKEN,
+                                     timeout_seconds=0.01))
+        self.assert_error(slow.post(PATH, headers=AUTH, json=REQUEST),
+                          504, "SCORE_INFERENCE_TIMEOUT")
+
+    def test_no_public_docs_or_cors(self):
+        self.assertEqual(self.client.get("/openapi.json").status_code, 404)
+        self.assertEqual(self.client.get("/docs").status_code, 404)
+        response = self.client.options(PATH, headers={"Origin": "https://example.com",
+                                                     "Access-Control-Request-Method": "POST"})
+        self.assertNotIn("access-control-allow-origin", response.headers)
+
+
+if __name__ == "__main__":
+    unittest.main()

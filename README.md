@@ -103,3 +103,14 @@ Python 3.11 이상에서 표준 라이브러리만으로 사건 JSONL과 flow별
 .venv/Scripts/python.exe -m pip install -r requirements-model.txt
 .venv/Scripts/python.exe -m unittest discover -s tests -p test_inference.py -v
 ```
+
+## A2-3 내부 행동 점수 API
+
+[API 재현 문서](docs/phase2/p6_fds_a2_api_reproduction.md)에 비공개 토큰 설정, 설치·기동·요청 예시와 모델 경로가 있다. 로컬 확인은 아래 명령으로 실행한다. 토큰 값은 저장소에 기록하지 않는다.
+
+```powershell
+.venv/Scripts/python.exe -m pip install -r requirements-api.txt
+$env:FDS_SCORE_SERVICE_TOKEN = '<비공개 서비스 토큰>'
+.venv/Scripts/python.exe -m uvicorn fds_agent.api:app --host 127.0.0.1 --port 8000
+.venv/Scripts/python.exe -m unittest discover -s tests -p test_api.py -v
+```
