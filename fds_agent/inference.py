@@ -154,7 +154,13 @@ class BehaviorScorer:
                 raise InvalidRequest(f"{name} exceeds 100")
             if name == "confirmActiveSeconds" and value > 1800:
                 raise InvalidRequest("confirmActiveSeconds exceeds 1800")
-            values.append(float(value))
+            try:
+                numeric = float(value)
+            except OverflowError as exc:
+                raise InvalidRequest(f"{name} cannot be represented as a model input") from exc
+            if not math.isfinite(numeric):
+                raise InvalidRequest(f"{name} cannot be represented as a model input")
+            values.append(numeric)
         if (features["recipientConfirmSeconds"] is not None and
                 features["recipientConfirmSeconds"] > features["totalFlowSeconds"]):
             raise InvalidRequest("recipientConfirmSeconds exceeds totalFlowSeconds")

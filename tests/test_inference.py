@@ -18,6 +18,12 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "fds_agent"
 CONFIG = json.loads((PACKAGE / "inference_config.json").read_text(encoding="utf-8"))
 FLOW = "3f1c2b7e-8a4d-4f0e-9c1a-2b6d5e7f8a90"
+FIXED_SCORES = {
+    # Recorded from the selected 50k model using the A1 fixture features.
+    "C01": 0.008967091329395771,
+    "C05": 0.008967091329395771,
+    "C11": 0.9911045432090759,
+}
 
 
 def request(features):
@@ -47,7 +53,8 @@ class InferenceTests(unittest.TestCase):
         for path in sorted((PACKAGE / "fixtures").glob("*.json")):
             case = json.loads(path.read_text(encoding="utf-8"))
             features = case["expectedFeatures"]
-            self.assert_direct_score(features)
+            self.assertAlmostEqual(self.assert_direct_score(features),
+                                   FIXED_SCORES[case["caseId"]], places=7)
             reversed_features = dict(reversed(list(features.items())))
             self.assertEqual(self.scorer.predict(request(features)),
                              self.scorer.predict(request(reversed_features)))
@@ -84,6 +91,9 @@ class InferenceTests(unittest.TestCase):
             {**good, "recipientConfirmSeconds": 1},
             {**good, "recipientConfirmSeconds": math.inf},
             {**good, "confirmActiveSeconds": math.nan},
+            {**good, "totalFlowSeconds": 10**400},
+            {**good, "recipientConfirmSeconds": 10**400,
+             "totalFlowSeconds": 10**400},
             {**good, "extra": 1},
             {key: value for key, value in good.items() if key != "backCount"},
         ]
