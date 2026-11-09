@@ -114,3 +114,12 @@ $env:FDS_SCORE_SERVICE_TOKEN = '<비공개 서비스 토큰>'
 .venv/Scripts/python.exe -m uvicorn fds_agent.api:app --host 127.0.0.1 --port 8000
 .venv/Scripts/python.exe -m unittest discover -s tests -p test_api.py -v
 ```
+
+## A3 보류 사건 조사 Agent
+
+LangGraph 조사 실행은 `POST /internal/fds/investigations/run`으로 제공한다. 서버→Python 호출 계약은 현재 [A3 계약 제안·재현 문서](docs/phase2/p6_fds_a3_investigation_contract.md)에 명시했으며 `corebank-server` 정본 합의가 남아 있다. 문서에 별도 조사 실행·Agent Tool 토큰, 기동 명령, 목 BE 계약 테스트와 B4 연동 책임을 기록했다.
+
+```powershell
+.venv/Scripts/python.exe -m pip install -r requirements-api.txt
+.venv/Scripts/python.exe -m unittest discover -s tests -p test_investigation_api.py -v
+```

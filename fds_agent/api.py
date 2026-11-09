@@ -8,6 +8,7 @@ import os
 from collections.abc import Callable
 from typing import Any
 
+import httpx
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, ValidationError
@@ -16,10 +17,15 @@ from fds_agent.inference import (
     BehaviorScorer, FeatureVersionMismatch, InferenceFailed, InvalidRequest,
     ModelUnavailable,
 )
+from fds_agent.investigation import (
+    AgentInput, InvestigationError, ServerTools, run_investigation,
+)
 
 
 PATH = "/internal/fds/behavior-score/predict"
 TIMEOUT_SECONDS = 3
+INVESTIGATION_PATH = "/internal/fds/investigations/run"
+INVESTIGATION_TIMEOUT_SECONDS = 60
 
 
 class Features(BaseModel):
@@ -60,9 +66,20 @@ def create_app(
     scorer_factory: Callable[[], BehaviorScorer] = BehaviorScorer,
     service_token: str | None = None,
     timeout_seconds: float = TIMEOUT_SECONDS,
+    investigation_token: str | None = None,
+    agent_token: str | None = None,
+    be_base_url: str | None = None,
+    agent_transport: httpx.AsyncBaseTransport | None = None,
+    investigation_timeout_seconds: float = INVESTIGATION_TIMEOUT_SECONDS,
+    tool_timeout_seconds: float = 5.0,
 ) -> FastAPI:
     """Construct the private API; unavailable artifacts keep the endpoint at 503."""
     token = service_token if service_token is not None else os.getenv("FDS_SCORE_SERVICE_TOKEN")
+    incoming_agent_token = (investigation_token if investigation_token is not None
+                            else os.getenv("FDS_INVESTIGATION_SERVICE_TOKEN"))
+    outgoing_agent_token = (agent_token if agent_token is not None
+                            else os.getenv("FDS_AGENT_SERVICE_TOKEN"))
+    agent_be_url = be_base_url if be_base_url is not None else os.getenv("FDS_BE_INTERNAL_BASE_URL")
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     try:
         scorer = scorer_factory()
@@ -99,6 +116,42 @@ def create_app(
         except Exception:
             return _error("failed")
         return JSONResponse(content={"code": "0000", "message": "정상 처리되었습니다.", "data": result})
+
+    @app.post(INVESTIGATION_PATH)
+    async def investigate(request: Request) -> JSONResponse:
+        supplied = request.headers.get("Authorization", "")
+        expected = f"Bearer {incoming_agent_token}" if incoming_agent_token else ""
+        if not expected or not hmac.compare_digest(supplied, expected):
+            return JSONResponse(status_code=401, content={"code": "INVESTIGATION_UNAUTHORIZED",
+                "message": "인증할 수 없습니다.", "data": None})
+        try:
+            job = AgentInput.model_validate(await request.json())
+        except (ValueError, ValidationError, UnicodeError):
+            return JSONResponse(status_code=400, content={"code": "INVESTIGATION_INVALID_REQUEST",
+                "message": "조사 입력을 확인할 수 없습니다.", "data": None})
+        if (not outgoing_agent_token or not agent_be_url or
+                outgoing_agent_token in (token, incoming_agent_token) or
+                incoming_agent_token == token):
+            return JSONResponse(status_code=503, content={"code": "INVESTIGATION_UNAVAILABLE",
+                "message": "조사 서비스를 사용할 수 없습니다.", "data": None})
+        try:
+            async with httpx.AsyncClient(transport=agent_transport) as client:
+                tools = ServerTools(agent_be_url, outgoing_agent_token, client,
+                                    timeout_seconds=tool_timeout_seconds)
+                await asyncio.wait_for(run_investigation(job, tools),
+                                       timeout=investigation_timeout_seconds)
+        except asyncio.TimeoutError:
+            return JSONResponse(status_code=504, content={"code": "INVESTIGATION_TIMEOUT",
+                "message": "조사 실행 시간이 초과되었습니다.", "data": None})
+        except (InvestigationError, ValueError):
+            return JSONResponse(status_code=502, content={"code": "INVESTIGATION_FAILED",
+                "message": "조사 결과를 제출하지 못했습니다.", "data": None})
+        except Exception:
+            return JSONResponse(status_code=500, content={"code": "INVESTIGATION_FAILED",
+                "message": "조사를 완료하지 못했습니다.", "data": None})
+        return JSONResponse(content={"code": "0000", "message": "정상 처리되었습니다.",
+            "data": {"investigationId": job.investigationId,
+                     "transferHoldId": job.transferHoldId, "status": "COMPLETED"}})
 
     return app
 

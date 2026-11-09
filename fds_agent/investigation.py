@@ -1,0 +1,308 @@
+"""Read-only, bounded LangGraph investigation of an already held transfer."""
+
+from __future__ import annotations
+
+import json
+import asyncio
+from typing import Any, Literal, TypedDict
+
+import httpx
+from langgraph.graph import END, START, StateGraph
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr, model_validator
+
+
+class AgentInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    investigationId: StrictStr = Field(min_length=1, max_length=100, pattern=r"^[A-Za-z0-9_-]+$")
+    transferHoldId: StrictInt = Field(ge=1, le=2**63 - 1)
+    policyCode: Literal["A", "B"]
+    policyEvidence: "PolicyEvidence"
+    behaviorSummary: "BehaviorSummary"
+    transferSummary: "TransferSummary"
+
+
+class PolicyEvidence(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    count10m: StrictInt = Field(ge=1)
+    amount10m: StrictInt = Field(ge=1)
+
+
+class BehaviorSummary(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    backCount: StrictInt | None = Field(ge=0, le=100)
+    amountRevisionCount: StrictInt | None = Field(ge=0, le=100)
+    confirmActiveSeconds: StrictInt | None = Field(ge=0, le=1800)
+    behaviorScoreStatus: Literal["PENDING", "AVAILABLE", "UNAVAILABLE"]
+    behaviorRiskScore: StrictFloat | None
+    modelVersion: StrictStr | None
+    featureVersion: StrictStr | None
+
+    @model_validator(mode="after")
+    def score_consistency(self) -> "BehaviorSummary":
+        if self.behaviorScoreStatus == "AVAILABLE":
+            if (self.behaviorRiskScore is None or not 0 <= self.behaviorRiskScore <= 1
+                    or not self.modelVersion or not self.featureVersion):
+                raise ValueError("AVAILABLE score requires score and versions")
+        elif any(value is not None for value in (
+            self.behaviorRiskScore, self.modelVersion, self.featureVersion
+        )):
+            raise ValueError("Unavailable score cannot contain score or versions")
+        return self
+
+
+class TransferSummary(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    amount: StrictInt = Field(ge=1)
+    recipientAccountMasked: StrictStr = Field(min_length=1, max_length=64)
+
+    @model_validator(mode="after")
+    def is_masked(self) -> "TransferSummary":
+        if "*" not in self.recipientAccountMasked:
+            raise ValueError("Recipient account must be masked")
+        return self
+
+
+class HistoryItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    refId: StrictInt = Field(ge=1)
+    amount: StrictInt = Field(ge=1)
+    transferredAt: StrictStr
+    recipientAccountMasked: StrictStr
+
+
+class HistoryData(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    transferHoldId: StrictInt
+    items: list[HistoryItem] = Field(max_length=100)
+    hasMore: StrictBool
+
+
+class RecipientData(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    transferHoldId: StrictInt
+    hasSucceededBeforeWindow: StrictBool
+    firstSucceededAt: StrictStr | None
+    otherWithdrawalAccountCount: StrictInt = Field(ge=0)
+
+
+class Finding(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    code: Literal["REGULAR_SPLIT_AMOUNTS", "MULTIPLE_SOURCE_ACCOUNTS",
+                  "LIMITED_RECIPIENT_HISTORY", "BEHAVIOR_TRANSFER_MISMATCH"]
+    description: StrictStr = Field(min_length=1, max_length=300)
+    evidenceTransferIds: list[StrictInt] = Field(max_length=10)
+    confidence: Literal["OBSERVED", "INFERRED"]
+
+
+class Report(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    transferHoldId: StrictInt
+    status: Literal["COMPLETED"]
+    secondaryFindings: list[Finding] = Field(max_length=4)
+    missingInformation: list[StrictStr] = Field(max_length=5)
+    recommendedAction: Literal["MANUAL_CUSTOMER_CONFIRMATION"]
+    suggestedQuestions: list[StrictStr] = Field(max_length=3)
+    summary: StrictStr = Field(min_length=1, max_length=500)
+
+    @model_validator(mode="after")
+    def string_limits(self) -> "Report":
+        if any(not 1 <= len(item) <= 100 for item in self.missingInformation):
+            raise ValueError("missingInformation item size")
+        if any(not 1 <= len(item) <= 200 for item in self.suggestedQuestions):
+            raise ValueError("suggestedQuestions item size")
+        return self
+
+
+class InvestigationError(Exception):
+    pass
+
+
+class ToolFailure(InvestigationError):
+    pass
+
+
+class ReportFailure(InvestigationError):
+    pass
+
+
+class InvestigationState(TypedDict, total=False):
+    job: AgentInput
+    history: HistoryData
+    need_recipient: bool
+    recipient: RecipientData
+    report: Report
+    submitted: bool
+
+
+class ServerTools:
+    """Allow only the three contracted BE paths with an Agent-only token."""
+
+    def __init__(self, base_url: str, token: str, client: httpx.AsyncClient,
+                 timeout_seconds: float = 5.0):
+        if not base_url.startswith(("http://", "https://")) or not token:
+            raise ValueError("Internal BE URL and Agent token are required")
+        self.base_url = base_url.rstrip("/")
+        self.token = token
+        self.client = client
+        self.timeout_seconds = timeout_seconds
+        self.calls = 0
+
+    async def _call(self, method: str, path: str, *, body: dict[str, Any] | None = None,
+                    idempotency_key: str | None = None) -> dict[str, Any]:
+        if self.calls >= 3:
+            raise ToolFailure("Tool call budget exceeded")
+        self.calls += 1
+        headers = {"Authorization": f"Bearer {self.token}"}
+        if idempotency_key:
+            headers["Idempotency-Key"] = idempotency_key
+        try:
+            response = await asyncio.wait_for(
+                self.client.request(method, self.base_url + path,
+                                    headers=headers, json=body, timeout=self.timeout_seconds),
+                timeout=self.timeout_seconds
+            )
+            response.raise_for_status()
+            envelope = response.json()
+        except (httpx.HTTPError, ValueError, asyncio.TimeoutError) as exc:
+            raise ToolFailure("Internal BE request failed") from exc
+        if not isinstance(envelope, dict) or envelope.get("code") != "0000" or not isinstance(envelope.get("data"), dict):
+            raise ToolFailure("Internal BE response is invalid")
+        return envelope["data"]
+
+    async def history(self, hold_id: int) -> HistoryData:
+        data = await self._call("GET", f"/api/v1/internal/fds/holds/{hold_id}/history")
+        try:
+            value = HistoryData.model_validate(data)
+            if value.transferHoldId != hold_id:
+                raise ValueError("hold mismatch")
+            return value
+        except ValueError as exc:
+            raise ToolFailure("History response is invalid") from exc
+
+    async def recipient(self, hold_id: int) -> RecipientData:
+        data = await self._call("GET", f"/api/v1/internal/fds/holds/{hold_id}/recipient-context")
+        try:
+            value = RecipientData.model_validate(data)
+            if value.transferHoldId != hold_id:
+                raise ValueError("hold mismatch")
+            return value
+        except ValueError as exc:
+            raise ToolFailure("Recipient response is invalid") from exc
+
+    async def submit(self, job: AgentInput, report: Report) -> None:
+        body = report.model_dump()
+        if len(json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode("utf-8")) > 16 * 1024:
+            raise ReportFailure("Report exceeds size limit")
+        try:
+            data = await self._call(
+                "PUT", f"/api/v1/internal/fds/investigations/{job.investigationId}/report",
+                body=body, idempotency_key=job.investigationId,
+            )
+        except ToolFailure as exc:
+            raise ReportFailure("Report submission failed") from exc
+        if data.get("investigationId") != job.investigationId or data.get("status") != "COMPLETED":
+            raise ReportFailure("Report acknowledgement is invalid")
+
+
+def build_graph(tools: ServerTools):
+    async def validate_hold_context(state: InvestigationState) -> InvestigationState:
+        # BE has already committed HELD and checked customer ownership.
+        return state
+
+    async def get_transfer_history(state: InvestigationState) -> InvestigationState:
+        return {"history": await tools.history(state["job"].transferHoldId)}
+
+    async def assess_information_gap(state: InvestigationState) -> InvestigationState:
+        history = state["history"]
+        return {"need_recipient": len(history.items) == 0 or history.hasMore or
+                len(history.items) >= 2}
+
+    def recipient_route(state: InvestigationState) -> str:
+        return "get_recipient_context" if state["need_recipient"] else "synthesize_findings"
+
+    async def get_recipient_context(state: InvestigationState) -> InvestigationState:
+        return {"recipient": await tools.recipient(state["job"].transferHoldId)}
+
+    async def synthesize_findings(state: InvestigationState) -> InvestigationState:
+        job, history = state["job"], state["history"]
+        findings: list[Finding] = []
+        same = [item for item in history.items
+                if item.recipientAccountMasked == job.transferSummary.recipientAccountMasked]
+        by_amount: dict[int, list[int]] = {}
+        for item in same:
+            by_amount.setdefault(item.amount, []).append(item.refId)
+        repeat = next((ids for ids in by_amount.values() if len(ids) >= 2), None)
+        if repeat:
+            findings.append(Finding(code="REGULAR_SPLIT_AMOUNTS",
+                description="조회된 동일 수취인 이체에서 같은 금액이 반복되었습니다.",
+                evidenceTransferIds=repeat[:10], confidence="OBSERVED"))
+        recipient = state.get("recipient")
+        if recipient and recipient.otherWithdrawalAccountCount > 0:
+            findings.append(Finding(code="MULTIPLE_SOURCE_ACCOUNTS",
+                description="동일 수취인에게 다른 출금계좌에서도 성공 이체가 확인되었습니다.",
+                evidenceTransferIds=[], confidence="OBSERVED"))
+        missing = []
+        if not history.items:
+            missing.append("최근 24시간의 성공 이체가 없어 반복 양상을 확인하지 못했습니다.")
+        if history.hasMore:
+            missing.append("최근 이력이 100건에서 잘려 전체 반복 양상은 확인하지 못했습니다.")
+        if recipient is None:
+            missing.append("전체 수취인 거래 맥락은 조회하지 않았습니다.")
+        questions = ["이번 송금의 목적과 수취인과의 관계를 확인해 주세요."]
+        summary = ("보류 거래의 이력을 조회해 추가 맥락을 확인했습니다."
+                   if findings else "보류 거래의 이력을 조회했으나 별도의 추가 발견은 확인되지 않았습니다.")
+        return {"report": Report(transferHoldId=job.transferHoldId, status="COMPLETED",
+            secondaryFindings=findings, missingInformation=missing,
+            recommendedAction="MANUAL_CUSTOMER_CONFIRMATION",
+            suggestedQuestions=questions, summary=summary)}
+
+    async def validate_json_schema(state: InvestigationState) -> InvestigationState:
+        report = state["report"]
+        allowed = {item.refId for item in state["history"].items}
+        if any(ref_id not in allowed for finding in report.secondaryFindings
+               for ref_id in finding.evidenceTransferIds):
+            raise ReportFailure("Unknown evidence ID")
+        if len(json.dumps(report.model_dump(), ensure_ascii=False, separators=(",", ":")).encode("utf-8")) > 16 * 1024:
+            raise ReportFailure("Report exceeds size limit")
+        return state
+
+    async def submit_report(state: InvestigationState) -> InvestigationState:
+        await tools.submit(state["job"], state["report"])
+        return {"submitted": True}
+
+    graph = StateGraph(InvestigationState)
+    for name, node in (
+        ("validate_hold_context", validate_hold_context),
+        ("get_transfer_history", get_transfer_history),
+        ("assess_information_gap", assess_information_gap),
+        ("get_recipient_context", get_recipient_context),
+        ("synthesize_findings", synthesize_findings),
+        ("validate_json_schema", validate_json_schema),
+        ("submit_report", submit_report),
+    ):
+        graph.add_node(name, node)
+    graph.add_edge(START, "validate_hold_context")
+    graph.add_edge("validate_hold_context", "get_transfer_history")
+    graph.add_edge("get_transfer_history", "assess_information_gap")
+    graph.add_conditional_edges("assess_information_gap", recipient_route)
+    graph.add_edge("get_recipient_context", "synthesize_findings")
+    graph.add_edge("synthesize_findings", "validate_json_schema")
+    graph.add_edge("validate_json_schema", "submit_report")
+    graph.add_edge("submit_report", END)
+    return graph.compile()
+
+
+async def run_investigation(job: AgentInput, tools: ServerTools) -> Report:
+    state = await build_graph(tools).ainvoke({"job": job})
+    if not state.get("submitted"):
+        raise ReportFailure("Report not submitted")
+    return state["report"]
