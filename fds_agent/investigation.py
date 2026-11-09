@@ -144,6 +144,26 @@ class ToolFailure(InvestigationError):
     pass
 
 
+class ToolBudgetFailure(ToolFailure):
+    pass
+
+
+class ToolTimeoutFailure(ToolFailure):
+    pass
+
+
+class ToolConnectionFailure(ToolFailure):
+    pass
+
+
+class ToolHttpFailure(ToolFailure):
+    pass
+
+
+class ToolResponseFailure(ToolFailure):
+    pass
+
+
 class ReportFailure(InvestigationError):
     pass
 
@@ -190,8 +210,9 @@ class ServerTools:
 
     async def _call(self, method: str, path: str, *, body: dict[str, Any] | None = None,
                     idempotency_key: str | None = None) -> dict[str, Any]:
+        # 한 조사에서 조회와 보고서 제출을 합쳐 내부 호출을 세 번으로 제한한다.
         if self.calls >= 3:
-            raise ToolFailure("Tool call budget exceeded")
+            raise ToolBudgetFailure("Tool call budget exceeded")
         self.calls += 1
         headers = {"Authorization": f"Bearer {self.token}"}
         if idempotency_key:
@@ -204,10 +225,16 @@ class ServerTools:
             )
             response.raise_for_status()
             envelope = response.json()
-        except (httpx.HTTPError, ValueError, asyncio.TimeoutError) as exc:
-            raise ToolFailure("Internal BE request failed") from exc
+        except (asyncio.TimeoutError, httpx.TimeoutException) as exc:
+            raise ToolTimeoutFailure("Internal BE request timed out") from exc
+        except httpx.HTTPStatusError as exc:
+            raise ToolHttpFailure("Internal BE returned an HTTP error") from exc
+        except httpx.RequestError as exc:
+            raise ToolConnectionFailure("Internal BE connection failed") from exc
+        except (ValueError, UnicodeError) as exc:
+            raise ToolResponseFailure("Internal BE response is not JSON") from exc
         if not isinstance(envelope, dict) or envelope.get("code") != "0000" or not isinstance(envelope.get("data"), dict):
-            raise ToolFailure("Internal BE response is invalid")
+            raise ToolResponseFailure("Internal BE response envelope is invalid")
         return envelope["data"]
 
     async def history(self, hold_id: int) -> HistoryData:
@@ -218,7 +245,7 @@ class ServerTools:
                 raise ValueError("hold mismatch")
             return value
         except ValueError as exc:
-            raise ToolFailure("History response is invalid") from exc
+            raise ToolResponseFailure("History response is invalid") from exc
 
     async def recipient(self, hold_id: int) -> RecipientData:
         data = await self._call("GET", f"/api/v1/internal/fds/holds/{hold_id}/recipient-context")
@@ -228,7 +255,7 @@ class ServerTools:
                 raise ValueError("hold mismatch")
             return value
         except ValueError as exc:
-            raise ToolFailure("Recipient response is invalid") from exc
+            raise ToolResponseFailure("Recipient response is invalid") from exc
 
     async def submit(self, job: AgentInput, report: Report) -> None:
         body = report.model_dump()

@@ -1,5 +1,7 @@
 import asyncio
+import io
 import json
+import logging
 import unittest
 
 import httpx
@@ -8,7 +10,9 @@ from pydantic import ValidationError
 
 from fds_agent.api import INVESTIGATION_PATH, PATH, create_app
 from fds_agent.investigation import (
-    Finding, HistoryData, Report, ReportFailure, validate_report,
+    Finding, HistoryData, Report, ReportFailure, ServerTools,
+    ToolBudgetFailure, ToolConnectionFailure, ToolHttpFailure,
+    ToolResponseFailure, ToolTimeoutFailure, validate_report,
 )
 
 
@@ -32,6 +36,12 @@ class MockBackend:
                  unmasked_history=False, invalid_history_time=False,
                  invalid_recipient_time=False, tool_error=False,
                  report_error=False, report_slow=False, slow=False,
+                 tool_status=None, connect_error=False, non_json=False,
+                 bad_envelope=False, history_extra=False,
+                 history_missing=False, history_bad_type=False,
+                 history_hold_id=123, recipient_hold_id=123,
+                 report_connect_error=False, report_non_json=False,
+                 report_bad_envelope=False, report_status=None,
                  ack_id="inv-123", ack_status="COMPLETED"):
         self.two, self.tool_error, self.report_error, self.slow = two, tool_error, report_error, slow
         self.empty, self.has_more, self.unmasked_history = empty, has_more, unmasked_history
@@ -39,8 +49,17 @@ class MockBackend:
         self.invalid_history_time = invalid_history_time
         self.invalid_recipient_time = invalid_recipient_time
         self.report_slow = report_slow
+        self.tool_status, self.connect_error = tool_status, connect_error
+        self.non_json, self.bad_envelope = non_json, bad_envelope
+        self.history_extra = history_extra
+        self.history_missing, self.history_bad_type = history_missing, history_bad_type
+        self.history_hold_id, self.recipient_hold_id = history_hold_id, recipient_hold_id
+        self.report_connect_error = report_connect_error
+        self.report_non_json, self.report_bad_envelope = report_non_json, report_bad_envelope
+        self.report_status = report_status
         self.ack_id, self.ack_status = ack_id, ack_status
         self.paths = []
+        self.idempotency_keys = []
         self.report = None
         self.expected_tool_timeout = 5.0
 
@@ -50,6 +69,16 @@ class MockBackend:
         assert request.extensions["timeout"]["read"] == self.expected_tool_timeout
         if self.slow or (self.report_slow and request.url.path.endswith("/report")):
             await asyncio.sleep(0.1)
+        if self.report_connect_error and request.url.path.endswith("/report"):
+            raise httpx.ConnectError("report unavailable", request=request)
+        if self.connect_error and request.method == "GET":
+            raise httpx.ConnectError("tool unavailable", request=request)
+        if self.tool_status is not None and request.method == "GET":
+            return httpx.Response(self.tool_status, json={"code": "FDS9001", "data": None})
+        if self.non_json and request.method == "GET":
+            return httpx.Response(200, text="not-json")
+        if self.bad_envelope and request.method == "GET":
+            return httpx.Response(200, json={"code": "0000", "data": []})
         if self.tool_error and request.method == "GET":
             return httpx.Response(500, json={"code": "FDS9001", "data": None})
         if request.url.path.endswith("/history"):
@@ -71,17 +100,33 @@ class MockBackend:
                     {**items[0], "refId": 103,
                      "transferredAt": "2026-11-03T12:57:00+09:00"},
                 ])
-            data = {"transferHoldId": 123, "items": items, "hasMore": self.has_more}
+            data = {"transferHoldId": self.history_hold_id,
+                    "items": items, "hasMore": self.has_more}
+            if self.history_extra:
+                data["unexpected"] = "value"
+            if self.history_missing:
+                data.pop("hasMore")
+            if self.history_bad_type:
+                data["hasMore"] = "false"
         elif request.url.path.endswith("/recipient-context"):
-            data = {"transferHoldId": 123, "hasSucceededBeforeWindow": False,
+            data = {"transferHoldId": self.recipient_hold_id,
+                    "hasSucceededBeforeWindow": False,
                     "firstSucceededAt": ("not-a-time" if self.invalid_recipient_time
                                          else "2026-11-03T12:55:00+09:00"),
                     "otherWithdrawalAccountCount": 1}
         elif request.url.path.endswith("/report"):
             assert request.headers["Idempotency-Key"] == "inv-123"
+            self.idempotency_keys.append(request.headers["Idempotency-Key"])
             self.report = json.loads(request.content)
             if self.report_error:
                 return httpx.Response(500, json={"code": "FDS9001", "data": None})
+            if self.report_status is not None:
+                return httpx.Response(self.report_status,
+                    json={"code": "FDS9001", "data": None})
+            if self.report_non_json:
+                return httpx.Response(200, text="not-json")
+            if self.report_bad_envelope:
+                return httpx.Response(200, json={"code": "0000", "data": []})
             data = {"investigationId": self.ack_id, "status": self.ack_status}
         else:
             raise AssertionError("Unexpected BE path")
@@ -198,6 +243,30 @@ class InvestigationApiTests(unittest.TestCase):
                 self.assertEqual(self.post(client(backend)).status_code, 502)
                 self.assertIsNone(backend.report)
 
+    def test_tool_transport_envelope_and_schema_failures_are_safe(self):
+        cases = (
+            MockBackend(tool_status=400),
+            MockBackend(tool_status=500),
+            MockBackend(connect_error=True),
+            MockBackend(non_json=True),
+            MockBackend(bad_envelope=True),
+            MockBackend(history_extra=True),
+            MockBackend(history_missing=True),
+            MockBackend(history_bad_type=True),
+            MockBackend(history_hold_id=999),
+            MockBackend(two=True, recipient_hold_id=999),
+        )
+        for backend in cases:
+            with self.subTest(backend=vars(backend)):
+                response = self.post(client(backend))
+                self.assertEqual(response.status_code, 502)
+                self.assertEqual(response.json()["code"], "INVESTIGATION_FAILED")
+                rendered = response.text
+                self.assertNotIn(INCOMING, rendered)
+                self.assertNotIn(OUTGOING, rendered)
+                self.assertNotIn("123456789012", rendered)
+                self.assertIsNone(backend.report)
+
     def test_tool_error_and_report_failure(self):
         backend = MockBackend(tool_error=True)
         self.assertEqual(self.post(client(backend)).status_code, 502)
@@ -222,6 +291,91 @@ class InvestigationApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 502)
         self.assertIsNone(response.json()["data"])
         self.assertIsNone(backend.report)
+
+    def test_report_transport_and_envelope_failures_are_not_completed(self):
+        for backend in (
+            MockBackend(report_status=400),
+            MockBackend(report_status=500),
+            MockBackend(report_connect_error=True),
+            MockBackend(report_non_json=True),
+            MockBackend(report_bad_envelope=True),
+        ):
+            with self.subTest(backend=vars(backend)):
+                response = self.post(client(backend))
+                self.assertEqual(response.status_code, 502)
+                self.assertEqual(response.json()["code"], "INVESTIGATION_FAILED")
+                self.assertIsNone(response.json()["data"])
+
+    def test_duplicate_request_reuses_idempotency_key(self):
+        backend = MockBackend()
+        app = client(backend)
+        first = self.post(app)
+        second = self.post(app)
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(second.status_code, 200)
+        self.assertEqual(backend.idempotency_keys, ["inv-123", "inv-123"])
+
+    def test_internal_call_budget_rejects_a_fourth_call(self):
+        async def exercise() -> None:
+            backend = MockBackend()
+            async with httpx.AsyncClient(transport=httpx.MockTransport(backend)) as http:
+                tools = ServerTools("http://be.test", OUTGOING, http)
+                await tools.history(123)
+                await tools.history(123)
+                await tools.history(123)
+                with self.assertRaises(ToolBudgetFailure):
+                    await tools.history(123)
+            self.assertEqual(len(backend.paths), 3)
+
+        asyncio.run(exercise())
+
+    def test_internal_tool_failure_types_are_distinct(self):
+        async def exercise(backend, expected, *, timeout=5.0) -> None:
+            backend.expected_tool_timeout = timeout
+            async with httpx.AsyncClient(transport=httpx.MockTransport(backend)) as http:
+                tools = ServerTools("http://be.test", OUTGOING, http,
+                                    timeout_seconds=timeout)
+                with self.assertRaises(expected):
+                    await tools.history(123)
+
+        cases = (
+            (MockBackend(slow=True), ToolTimeoutFailure, 0.01),
+            (MockBackend(connect_error=True), ToolConnectionFailure, 5.0),
+            (MockBackend(tool_status=500), ToolHttpFailure, 5.0),
+            (MockBackend(non_json=True), ToolResponseFailure, 5.0),
+            (MockBackend(bad_envelope=True), ToolResponseFailure, 5.0),
+            (MockBackend(history_bad_type=True), ToolResponseFailure, 5.0),
+        )
+        for backend, expected, timeout in cases:
+            with self.subTest(expected=expected.__name__):
+                asyncio.run(exercise(backend, expected, timeout=timeout))
+
+    def test_failure_response_and_logs_do_not_expose_sensitive_values(self):
+        sensitive = f"{INCOMING} {OUTGOING} 123456789012 full-request-body"
+
+        async def failing_backend(request):
+            raise httpx.ConnectError(sensitive, request=request)
+
+        stream = io.StringIO()
+        handler = logging.StreamHandler(stream)
+        root = logging.getLogger()
+        previous_level = root.level
+        root.addHandler(handler)
+        root.setLevel(logging.DEBUG)
+        try:
+            app = create_app(service_token=SCORE, investigation_token=INCOMING,
+                agent_token=OUTGOING, be_base_url="http://be.test",
+                agent_transport=httpx.MockTransport(failing_backend))
+            response = self.post(TestClient(app))
+        finally:
+            root.removeHandler(handler)
+            root.setLevel(previous_level)
+            handler.close()
+
+        self.assertEqual(response.status_code, 502)
+        observed = response.text + stream.getvalue()
+        for value in (INCOMING, OUTGOING, "123456789012", "full-request-body"):
+            self.assertNotIn(value, observed)
 
     def test_report_schema_limits_and_confidence(self):
         for confidence in ("OBSERVED", "INFERRED"):

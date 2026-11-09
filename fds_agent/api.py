@@ -138,6 +138,7 @@ def create_app(
             async with httpx.AsyncClient(transport=agent_transport) as client:
                 tools = ServerTools(agent_be_url, outgoing_agent_token, client,
                                     timeout_seconds=tool_timeout_seconds)
+                # 전체 조사 시도는 Tool별 제한과 별도로 60초 안에 종료한다.
                 await asyncio.wait_for(run_investigation(job, tools),
                                        timeout=investigation_timeout_seconds)
         except asyncio.TimeoutError:
