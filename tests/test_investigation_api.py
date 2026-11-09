@@ -4,8 +4,12 @@ import unittest
 
 import httpx
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 
 from fds_agent.api import INVESTIGATION_PATH, PATH, create_app
+from fds_agent.investigation import (
+    Finding, HistoryData, Report, ReportFailure, validate_report,
+)
 
 
 INCOMING = "investigation-test-token"
@@ -24,13 +28,18 @@ JOB = {
 
 class MockBackend:
     def __init__(self, *, two=False, empty=False, has_more=False,
+                 nonconsecutive_repeat=False,
                  unmasked_history=False, invalid_history_time=False,
                  invalid_recipient_time=False, tool_error=False,
-                 report_error=False, slow=False):
+                 report_error=False, report_slow=False, slow=False,
+                 ack_id="inv-123", ack_status="COMPLETED"):
         self.two, self.tool_error, self.report_error, self.slow = two, tool_error, report_error, slow
         self.empty, self.has_more, self.unmasked_history = empty, has_more, unmasked_history
+        self.nonconsecutive_repeat = nonconsecutive_repeat
         self.invalid_history_time = invalid_history_time
         self.invalid_recipient_time = invalid_recipient_time
+        self.report_slow = report_slow
+        self.ack_id, self.ack_status = ack_id, ack_status
         self.paths = []
         self.report = None
         self.expected_tool_timeout = 5.0
@@ -39,7 +48,7 @@ class MockBackend:
         self.paths.append(request.url.path)
         assert request.headers["Authorization"] == f"Bearer {OUTGOING}"
         assert request.extensions["timeout"]["read"] == self.expected_tool_timeout
-        if self.slow:
+        if self.slow or (self.report_slow and request.url.path.endswith("/report")):
             await asyncio.sleep(0.1)
         if self.tool_error and request.method == "GET":
             return httpx.Response(500, json={"code": "FDS9001", "data": None})
@@ -55,6 +64,13 @@ class MockBackend:
                 items[0]["transferredAt"] = "not-a-time"
             if self.two:
                 items.append({**items[0], "refId": 102})
+            if self.nonconsecutive_repeat:
+                items.extend([
+                    {**items[0], "refId": 102, "amount": 200000,
+                     "transferredAt": "2026-11-03T12:56:00+09:00"},
+                    {**items[0], "refId": 103,
+                     "transferredAt": "2026-11-03T12:57:00+09:00"},
+                ])
             data = {"transferHoldId": 123, "items": items, "hasMore": self.has_more}
         elif request.url.path.endswith("/recipient-context"):
             data = {"transferHoldId": 123, "hasSucceededBeforeWindow": False,
@@ -66,7 +82,7 @@ class MockBackend:
             self.report = json.loads(request.content)
             if self.report_error:
                 return httpx.Response(500, json={"code": "FDS9001", "data": None})
-            data = {"investigationId": "inv-123", "status": "COMPLETED"}
+            data = {"investigationId": self.ack_id, "status": self.ack_status}
         else:
             raise AssertionError("Unexpected BE path")
         return httpx.Response(200, json={"code": "0000", "message": "ok", "data": data})
@@ -84,6 +100,20 @@ def client(backend, *, timeout=60, tool_timeout=5.0):
 class InvestigationApiTests(unittest.TestCase):
     def post(self, app, body=JOB, token=INCOMING):
         return app.post(INVESTIGATION_PATH, headers={"Authorization": f"Bearer {token}"}, json=body)
+
+    @staticmethod
+    def report(**changes):
+        values = {
+            "transferHoldId": 123,
+            "status": "COMPLETED",
+            "secondaryFindings": [],
+            "missingInformation": [],
+            "recommendedAction": "MANUAL_CUSTOMER_CONFIRMATION",
+            "suggestedQuestions": [],
+            "summary": "추가 발견 없음",
+        }
+        values.update(changes)
+        return Report.model_validate(values)
 
     def test_second_tool_not_needed_and_no_score(self):
         backend = MockBackend()
@@ -113,6 +143,14 @@ class InvestigationApiTests(unittest.TestCase):
         self.assertEqual(findings[1]["evidenceTransferIds"], [])
         self.assertTrue(any("집계만 조회" in item for item in backend.report["missingInformation"]))
         self.assertLessEqual(len(json.dumps(backend.report, ensure_ascii=False).encode()), 16384)
+        self.assertNotIn("policyEvidence", backend.report)
+
+    def test_nonconsecutive_equal_amounts_are_not_reported_as_regular_split(self):
+        backend = MockBackend(nonconsecutive_repeat=True)
+        response = self.post(client(backend))
+        self.assertEqual(response.status_code, 200)
+        codes = [finding["code"] for finding in backend.report["secondaryFindings"]]
+        self.assertNotIn("REGULAR_SPLIT_AMOUNTS", codes)
 
     def test_empty_or_truncated_history_uses_second_tool(self):
         for backend in (MockBackend(empty=True), MockBackend(has_more=True)):
@@ -167,6 +205,75 @@ class InvestigationApiTests(unittest.TestCase):
         backend = MockBackend(report_error=True)
         self.assertEqual(self.post(client(backend)).status_code, 502)
         self.assertEqual(backend.report["status"], "COMPLETED")
+
+    def test_report_acknowledgement_must_match(self):
+        for backend in (
+            MockBackend(ack_id="other-investigation"),
+            MockBackend(ack_status="FAILED"),
+        ):
+            with self.subTest(ack_id=backend.ack_id, status=backend.ack_status):
+                response = self.post(client(backend))
+                self.assertEqual(response.status_code, 502)
+                self.assertEqual(response.json()["code"], "INVESTIGATION_FAILED")
+
+    def test_report_submission_timeout_is_not_completed(self):
+        backend = MockBackend(report_slow=True)
+        response = self.post(client(backend, tool_timeout=0.01))
+        self.assertEqual(response.status_code, 502)
+        self.assertIsNone(response.json()["data"])
+        self.assertIsNone(backend.report)
+
+    def test_report_schema_limits_and_confidence(self):
+        for confidence in ("OBSERVED", "INFERRED"):
+            finding = Finding(code="REGULAR_SPLIT_AMOUNTS", description="반복",
+                evidenceTransferIds=[101], confidence=confidence)
+            self.assertEqual(finding.confidence, confidence)
+        boundary = Finding(code="REGULAR_SPLIT_AMOUNTS", description="가" * 300,
+            evidenceTransferIds=list(range(1, 11)), confidence="OBSERVED")
+        self.report(secondaryFindings=[boundary] * 4,
+            missingInformation=["가" * 100] * 5,
+            suggestedQuestions=["가" * 200] * 3, summary="가" * 500)
+        with self.assertRaises(ValidationError):
+            Finding(code="REGULAR_SPLIT_AMOUNTS", description="반복",
+                evidenceTransferIds=[101], confidence="CERTAIN")
+        with self.assertRaises(ValidationError):
+            Finding(code="REGULAR_SPLIT_AMOUNTS", description="반복",
+                evidenceTransferIds=[0], confidence="OBSERVED")
+        with self.assertRaises(ValidationError):
+            Finding(code="REGULAR_SPLIT_AMOUNTS", description="가" * 301,
+                evidenceTransferIds=[101], confidence="OBSERVED")
+        with self.assertRaises(ValidationError):
+            Finding(code="REGULAR_SPLIT_AMOUNTS", description="반복",
+                evidenceTransferIds=list(range(1, 12)), confidence="OBSERVED")
+        with self.assertRaises(ValidationError):
+            self.report(secondaryFindings=[boundary] * 5)
+        with self.assertRaises(ValidationError):
+            self.report(missingInformation=["누락"] * 6)
+        with self.assertRaises(ValidationError):
+            self.report(suggestedQuestions=["질문"] * 4)
+        with self.assertRaises(ValidationError):
+            self.report(summary="가" * 501)
+        with self.assertRaises(ValidationError):
+            self.report(missingInformation=["가" * 101])
+        with self.assertRaises(ValidationError):
+            self.report(suggestedQuestions=["가" * 201])
+
+    def test_report_evidence_and_total_size_are_validated(self):
+        history = HistoryData.model_validate({"transferHoldId": 123, "hasMore": False,
+            "items": [{"refId": 101, "amount": 500000,
+                "transferredAt": "2026-11-03T12:55:00+09:00",
+                "recipientAccountMasked": "***-**-1234"}]})
+        known = Finding(code="REGULAR_SPLIT_AMOUNTS", description="반복",
+            evidenceTransferIds=[101], confidence="OBSERVED")
+        validate_report(self.report(secondaryFindings=[known]), history)
+        with self.assertRaises(ReportFailure):
+            validate_report(self.report(transferHoldId=999), history)
+        unknown = known.model_copy(update={"evidenceTransferIds": [999]})
+        with self.assertRaises(ReportFailure):
+            validate_report(self.report(secondaryFindings=[unknown]), history)
+        oversized = self.report().model_copy(update={"summary": "가" * 6000})
+        with self.assertRaises(ReportFailure):
+            validate_report(oversized, history)
 
     def test_attempt_timeout(self):
         backend = MockBackend(slow=True)

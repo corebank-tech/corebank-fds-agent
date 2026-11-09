@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import asyncio
 import re
-from typing import Any, Literal, TypedDict
+from typing import Annotated, Any, Literal, TypedDict
 
 import httpx
 from langgraph.graph import END, START, StateGraph
@@ -92,7 +92,7 @@ class HistoryItem(BaseModel):
 class HistoryData(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    transferHoldId: StrictInt
+    transferHoldId: StrictInt = Field(ge=1, le=2**63 - 1)
     items: list[HistoryItem] = Field(max_length=100)
     hasMore: StrictBool
 
@@ -100,7 +100,7 @@ class HistoryData(BaseModel):
 class RecipientData(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    transferHoldId: StrictInt
+    transferHoldId: StrictInt = Field(ge=1, le=2**63 - 1)
     hasSucceededBeforeWindow: StrictBool
     firstSucceededAt: AwareDatetime | None
     otherWithdrawalAccountCount: StrictInt = Field(ge=0)
@@ -112,14 +112,14 @@ class Finding(BaseModel):
     code: Literal["REGULAR_SPLIT_AMOUNTS", "MULTIPLE_SOURCE_ACCOUNTS",
                   "LIMITED_RECIPIENT_HISTORY", "BEHAVIOR_TRANSFER_MISMATCH"]
     description: StrictStr = Field(min_length=1, max_length=300)
-    evidenceTransferIds: list[StrictInt] = Field(max_length=10)
+    evidenceTransferIds: list[Annotated[StrictInt, Field(ge=1)]] = Field(max_length=10)
     confidence: Literal["OBSERVED", "INFERRED"]
 
 
 class Report(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    transferHoldId: StrictInt
+    transferHoldId: StrictInt = Field(ge=1, le=2**63 - 1)
     status: Literal["COMPLETED"]
     secondaryFindings: list[Finding] = Field(max_length=4)
     missingInformation: list[StrictStr] = Field(max_length=5)
@@ -146,6 +146,24 @@ class ToolFailure(InvestigationError):
 
 class ReportFailure(InvestigationError):
     pass
+
+
+def _report_size(report: Report) -> int:
+    return len(json.dumps(
+        report.model_dump(), ensure_ascii=False, separators=(",", ":")
+    ).encode("utf-8"))
+
+
+def validate_report(report: Report, history: HistoryData) -> None:
+    if report.transferHoldId != history.transferHoldId:
+        raise ReportFailure("Report hold ID does not match history")
+    # 근거 ID는 이번 조사에서 실제 조회된 이체로만 제한한다.
+    allowed = {item.refId for item in history.items}
+    if any(ref_id not in allowed for finding in report.secondaryFindings
+           for ref_id in finding.evidenceTransferIds):
+        raise ReportFailure("Unknown evidence ID")
+    if _report_size(report) > 16 * 1024:
+        raise ReportFailure("Report exceeds size limit")
 
 
 class InvestigationState(TypedDict, total=False):
@@ -214,9 +232,10 @@ class ServerTools:
 
     async def submit(self, job: AgentInput, report: Report) -> None:
         body = report.model_dump()
-        if len(json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode("utf-8")) > 16 * 1024:
+        if _report_size(report) > 16 * 1024:
             raise ReportFailure("Report exceeds size limit")
         try:
+            # 같은 조사 재시도는 investigationId를 동일한 멱등 키로 사용한다.
             data = await self._call(
                 "PUT", f"/api/v1/internal/fds/investigations/{job.investigationId}/report",
                 body=body, idempotency_key=job.investigationId,
@@ -250,12 +269,26 @@ def build_graph(tools: ServerTools):
     async def synthesize_findings(state: InvestigationState) -> InvestigationState:
         job, history = state["job"], state["history"]
         findings: list[Finding] = []
-        same = [item for item in history.items
-                if item.recipientAccountMasked == job.transferSummary.recipientAccountMasked]
-        by_amount: dict[int, list[int]] = {}
+        same = sorted(
+            (item for item in history.items
+             if item.recipientAccountMasked == job.transferSummary.recipientAccountMasked),
+            key=lambda item: item.transferredAt,
+        )
+        repeat: list[int] | None = None
+        current: list[int] = []
+        previous_amount: int | None = None
+        # 시간순으로 인접한 동일 금액 구간만 규칙적인 분할 이체로 판단한다.
         for item in same:
-            by_amount.setdefault(item.amount, []).append(item.refId)
-        repeat = next((ids for ids in by_amount.values() if len(ids) >= 2), None)
+            if item.amount == previous_amount:
+                current.append(item.refId)
+            else:
+                if len(current) >= 2:
+                    repeat = current
+                    break
+                current = [item.refId]
+                previous_amount = item.amount
+        if repeat is None and len(current) >= 2:
+            repeat = current
         if repeat:
             findings.append(Finding(code="REGULAR_SPLIT_AMOUNTS",
                 description="조회된 동일 수취인 이체에서 같은 금액이 반복되었습니다.",
@@ -284,12 +317,7 @@ def build_graph(tools: ServerTools):
 
     async def validate_json_schema(state: InvestigationState) -> InvestigationState:
         report = state["report"]
-        allowed = {item.refId for item in state["history"].items}
-        if any(ref_id not in allowed for finding in report.secondaryFindings
-               for ref_id in finding.evidenceTransferIds):
-            raise ReportFailure("Unknown evidence ID")
-        if len(json.dumps(report.model_dump(), ensure_ascii=False, separators=(",", ":")).encode("utf-8")) > 16 * 1024:
-            raise ReportFailure("Report exceeds size limit")
+        validate_report(report, state["history"])
         return state
 
     async def submit_report(state: InvestigationState) -> InvestigationState:
