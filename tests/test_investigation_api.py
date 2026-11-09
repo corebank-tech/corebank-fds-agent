@@ -98,6 +98,7 @@ class InvestigationApiTests(unittest.TestCase):
         self.assertEqual(findings[0]["evidenceTransferIds"], [101, 102])
         self.assertEqual(findings[1]["code"], "MULTIPLE_SOURCE_ACCOUNTS")
         self.assertEqual(findings[1]["evidenceTransferIds"], [])
+        self.assertTrue(any("집계만 조회" in item for item in backend.report["missingInformation"]))
         self.assertLessEqual(len(json.dumps(backend.report, ensure_ascii=False).encode()), 16384)
 
     def test_authentication_and_bad_input(self):
@@ -108,6 +109,10 @@ class InvestigationApiTests(unittest.TestCase):
         self.assertEqual(self.post(app, {**JOB, "transferHoldId": 0}).status_code, 400)
         self.assertEqual(self.post(app, {**JOB, "transferSummary":
             {"amount": 500000, "recipientAccountMasked": "123456789"}}).status_code, 400)
+        self.assertEqual(self.post(app, {**JOB, "transferSummary":
+            {"amount": 500000, "recipientAccountMasked": "123456789*"}}).status_code, 400)
+        self.assertEqual(self.post(app, {**JOB, "transferSummary":
+            {"amount": 500000, "recipientAccountMasked": "****12345"}}).status_code, 400)
         self.assertEqual(backend.paths, [])
         # Existing score route still has its separate token.
         self.assertEqual(app.post(PATH, headers={"Authorization": f"Bearer {INCOMING}"}, json={}).status_code, 401)

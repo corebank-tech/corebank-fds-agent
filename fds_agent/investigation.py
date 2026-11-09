@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import asyncio
+import re
 from typing import Any, Literal, TypedDict
 
 import httpx
@@ -61,7 +62,8 @@ class TransferSummary(BaseModel):
 
     @model_validator(mode="after")
     def is_masked(self) -> "TransferSummary":
-        if "*" not in self.recipientAccountMasked:
+        if (self.recipientAccountMasked.count("*") < 4 or
+                re.fullmatch(r"[\*-]+[0-9]{0,4}", self.recipientAccountMasked) is None):
             raise ValueError("Recipient account must be masked")
         return self
 
@@ -251,6 +253,8 @@ def build_graph(tools: ServerTools):
                 description="동일 수취인에게 다른 출금계좌에서도 성공 이체가 확인되었습니다.",
                 evidenceTransferIds=[], confidence="OBSERVED"))
         missing = []
+        if recipient and recipient.otherWithdrawalAccountCount > 0:
+            missing.append("다른 출금계좌 이체는 집계만 조회해 개별 이체 근거 ID를 확인하지 못했습니다.")
         if not history.items:
             missing.append("최근 24시간의 성공 이체가 없어 반복 양상을 확인하지 못했습니다.")
         if history.hasMore:
