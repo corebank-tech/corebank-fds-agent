@@ -23,8 +23,14 @@ JOB = {
 
 
 class MockBackend:
-    def __init__(self, *, two=False, tool_error=False, report_error=False, slow=False):
+    def __init__(self, *, two=False, empty=False, has_more=False,
+                 unmasked_history=False, invalid_history_time=False,
+                 invalid_recipient_time=False, tool_error=False,
+                 report_error=False, slow=False):
         self.two, self.tool_error, self.report_error, self.slow = two, tool_error, report_error, slow
+        self.empty, self.has_more, self.unmasked_history = empty, has_more, unmasked_history
+        self.invalid_history_time = invalid_history_time
+        self.invalid_recipient_time = invalid_recipient_time
         self.paths = []
         self.report = None
         self.expected_tool_timeout = 5.0
@@ -41,12 +47,19 @@ class MockBackend:
             items = [{"refId": 101, "amount": 500000,
                       "transferredAt": "2026-11-03T12:55:00+09:00",
                       "recipientAccountMasked": "***-**-1234"}]
+            if self.empty:
+                items = []
+            elif self.unmasked_history:
+                items[0]["recipientAccountMasked"] = "123456789012"
+            if items and self.invalid_history_time:
+                items[0]["transferredAt"] = "not-a-time"
             if self.two:
                 items.append({**items[0], "refId": 102})
-            data = {"transferHoldId": 123, "items": items, "hasMore": False}
+            data = {"transferHoldId": 123, "items": items, "hasMore": self.has_more}
         elif request.url.path.endswith("/recipient-context"):
             data = {"transferHoldId": 123, "hasSucceededBeforeWindow": False,
-                    "firstSucceededAt": "2026-11-03T12:55:00+09:00",
+                    "firstSucceededAt": ("not-a-time" if self.invalid_recipient_time
+                                         else "2026-11-03T12:55:00+09:00"),
                     "otherWithdrawalAccountCount": 1}
         elif request.url.path.endswith("/report"):
             assert request.headers["Idempotency-Key"] == "inv-123"
@@ -101,6 +114,14 @@ class InvestigationApiTests(unittest.TestCase):
         self.assertTrue(any("집계만 조회" in item for item in backend.report["missingInformation"]))
         self.assertLessEqual(len(json.dumps(backend.report, ensure_ascii=False).encode()), 16384)
 
+    def test_empty_or_truncated_history_uses_second_tool(self):
+        for backend in (MockBackend(empty=True), MockBackend(has_more=True)):
+            with self.subTest(empty=backend.empty, has_more=backend.has_more):
+                response = self.post(client(backend))
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(len(backend.paths), 3)
+                self.assertTrue(backend.paths[1].endswith("recipient-context"))
+
     def test_authentication_and_bad_input(self):
         backend = MockBackend()
         app = client(backend)
@@ -116,6 +137,28 @@ class InvestigationApiTests(unittest.TestCase):
         self.assertEqual(backend.paths, [])
         # Existing score route still has its separate token.
         self.assertEqual(app.post(PATH, headers={"Authorization": f"Bearer {INCOMING}"}, json={}).status_code, 401)
+
+    def test_tokens_must_be_separate(self):
+        backend = MockBackend()
+        app = create_app(service_token=SCORE, investigation_token=INCOMING,
+            agent_token=INCOMING, be_base_url="http://be.test",
+            agent_transport=httpx.MockTransport(backend))
+        self.assertEqual(self.post(TestClient(app)).status_code, 503)
+        self.assertEqual(backend.paths, [])
+
+    def test_unmasked_tool_response_is_rejected(self):
+        backend = MockBackend(unmasked_history=True)
+        self.assertEqual(self.post(client(backend)).status_code, 502)
+        self.assertIsNone(backend.report)
+
+    def test_invalid_tool_timestamps_are_rejected(self):
+        for backend in (
+            MockBackend(invalid_history_time=True),
+            MockBackend(two=True, invalid_recipient_time=True),
+        ):
+            with self.subTest(recipient=backend.invalid_recipient_time):
+                self.assertEqual(self.post(client(backend)).status_code, 502)
+                self.assertIsNone(backend.report)
 
     def test_tool_error_and_report_failure(self):
         backend = MockBackend(tool_error=True)

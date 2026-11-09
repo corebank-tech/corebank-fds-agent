@@ -9,7 +9,14 @@ from typing import Any, Literal, TypedDict
 
 import httpx
 from langgraph.graph import END, START, StateGraph
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr, model_validator
+from pydantic import (
+    AwareDatetime, BaseModel, ConfigDict, Field, StrictBool, StrictFloat,
+    StrictInt, StrictStr, model_validator,
+)
+
+
+def _is_masked_account(value: str) -> bool:
+    return value.count("*") >= 4 and re.fullmatch(r"[\*-]+[0-9]{0,4}", value) is not None
 
 
 class AgentInput(BaseModel):
@@ -62,8 +69,7 @@ class TransferSummary(BaseModel):
 
     @model_validator(mode="after")
     def is_masked(self) -> "TransferSummary":
-        if (self.recipientAccountMasked.count("*") < 4 or
-                re.fullmatch(r"[\*-]+[0-9]{0,4}", self.recipientAccountMasked) is None):
+        if not _is_masked_account(self.recipientAccountMasked):
             raise ValueError("Recipient account must be masked")
         return self
 
@@ -73,8 +79,14 @@ class HistoryItem(BaseModel):
 
     refId: StrictInt = Field(ge=1)
     amount: StrictInt = Field(ge=1)
-    transferredAt: StrictStr
+    transferredAt: AwareDatetime
     recipientAccountMasked: StrictStr
+
+    @model_validator(mode="after")
+    def is_masked(self) -> "HistoryItem":
+        if not _is_masked_account(self.recipientAccountMasked):
+            raise ValueError("History recipient account must be masked")
+        return self
 
 
 class HistoryData(BaseModel):
@@ -90,7 +102,7 @@ class RecipientData(BaseModel):
 
     transferHoldId: StrictInt
     hasSucceededBeforeWindow: StrictBool
-    firstSucceededAt: StrictStr | None
+    firstSucceededAt: AwareDatetime | None
     otherWithdrawalAccountCount: StrictInt = Field(ge=0)
 
 
@@ -225,6 +237,7 @@ def build_graph(tools: ServerTools):
 
     async def assess_information_gap(state: InvestigationState) -> InvestigationState:
         history = state["history"]
+        # 이력이 없거나 잘렸거나 비교할 거래가 여러 건이면 수취인 맥락을 추가 조회한다.
         return {"need_recipient": len(history.items) == 0 or history.hasMore or
                 len(history.items) >= 2}
 
