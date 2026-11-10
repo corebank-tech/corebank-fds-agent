@@ -1,0 +1,114 @@
+param(
+    [string]$Image = "corebank-fds-agent:local",
+    [string]$ContainerName = "corebank-fds-agent-local-check",
+    [int]$HostPort = 18080
+)
+
+$ErrorActionPreference = "Stop"
+$scoreToken = "O1-SYNTHETIC-SCORE"
+$investigationToken = "O1-SYNTHETIC-INVESTIGATION"
+$agentToken = "O1-SYNTHETIC-AGENT"
+$baseUrl = "http://127.0.0.1:$HostPort"
+
+function Invoke-Api {
+    param([string]$Path, [string]$Token, [string]$Body)
+    try {
+        $response = Invoke-WebRequest -UseBasicParsing -Method Post -Uri "$baseUrl$Path" `
+            -Headers @{ Authorization = "Bearer $Token" } -ContentType "application/json" `
+            -Body $Body -TimeoutSec 10
+        return @{ Status = [int]$response.StatusCode; Body = $response.Content }
+    } catch {
+        if ($null -eq $_.Exception.Response) { throw }
+        $status = [int]$_.Exception.Response.StatusCode
+        $body = $_.ErrorDetails.Message
+        return @{ Status = $status; Body = $body }
+    }
+}
+
+function Assert-Equal {
+    param($Actual, $Expected, [string]$Label)
+    if ($Actual -ne $Expected) { throw "$Label expected=$Expected actual=$Actual" }
+    Write-Host "PASS $Label"
+}
+
+try {
+    # Build the exact local image that will be inspected below.
+    docker build --tag $Image .
+    if ($LASTEXITCODE -ne 0) { throw "docker build failed" }
+
+    $pythonVersion = docker run --rm $Image python --version
+    if ($LASTEXITCODE -ne 0 -or $pythonVersion -notmatch '^Python 3\.11\.') {
+        throw "unexpected Python version: $pythonVersion"
+    }
+    Write-Host "PASS python-version $pythonVersion"
+
+    $uid = docker run --rm $Image id -u
+    Assert-Equal $uid.Trim() "10001" "non-root-user"
+
+    # Verify both configured digests against the files packaged in the image.
+    $hashResult = docker run --rm $Image python -c "import hashlib,json,pathlib; p=pathlib.Path('/app/fds_agent'); c=json.loads((p/'inference_config.json').read_text()); m=p/c['modelPath']; f=p/c['featureSchemaPath']; assert hashlib.sha256(m.read_bytes()).hexdigest()==c['modelSha256']; assert hashlib.sha256(f.read_bytes()).hexdigest()==c['featureSchemaSha256']; print(c['modelVersion'], c['featureVersion'])"
+    if ($LASTEXITCODE -ne 0) { throw "model or feature hash mismatch" }
+    Write-Host "PASS artifact-hashes $hashResult"
+
+    # Explicit copies plus this inspection prevent experiments and source-only files entering /app.
+    docker run --rm $Image python -c "import pathlib; p=pathlib.Path('/app'); assert (p/'fds_agent/api.py').is_file(); assert (p/'fds_agent/data/scale_50k_v1/expanded/model.json').is_file(); assert all(not (p/x).exists() for x in ('.git','.venv','docs','tests')); files=[x for x in p.rglob('*') if x.is_file()]; assert not any(x.suffix in ('.csv','.jsonl') or x.name=='.env' for x in files); assert len([x for x in (p/'fds_agent/data').rglob('*') if x.is_file()])==2"
+    if ($LASTEXITCODE -ne 0) { throw "image content allowlist failed" }
+    Write-Host "PASS image-content-allowlist"
+
+    docker run --detach --rm --name $ContainerName --publish "127.0.0.1:${HostPort}:8000" `
+        --env "FDS_SCORE_SERVICE_TOKEN=$scoreToken" `
+        --env "FDS_INVESTIGATION_SERVICE_TOKEN=$investigationToken" `
+        --env "FDS_AGENT_SERVICE_TOKEN=$agentToken" `
+        --env "FDS_BE_INTERNAL_BASE_URL=http://synthetic-be.invalid" $Image | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "container start failed" }
+
+    # Wait for Uvicorn by polling an authenticated endpoint with an invalid body.
+    $ready = $false
+    for ($attempt = 0; $attempt -lt 30; $attempt++) {
+        Start-Sleep -Seconds 1
+        try {
+            $probe = Invoke-Api "/internal/fds/behavior-score/predict" $scoreToken "{}"
+            if ($probe.Status -eq 400) { $ready = $true; break }
+        } catch { }
+    }
+    if (-not $ready) { throw "Uvicorn did not become ready on port 8000" }
+    Write-Host "PASS uvicorn-ready"
+
+    # Keep the internal Swagger contract page available for integration checks.
+    $swagger = Invoke-WebRequest -UseBasicParsing -Uri "$baseUrl/docs" -TimeoutSec 10
+    Assert-Equal ([int]$swagger.StatusCode) 200 "swagger-docs"
+
+    $scoreBody = '{"transferHoldId":123,"flowId":"3f1c2b7e-8a4d-4f0e-9c1a-2b6d5e7f8a90","featureVersion":"p6-behavior-v1","features":{"backCount":1,"amountRevisionCount":2,"confirmActiveSeconds":71,"recipientConfirmSeconds":15,"totalFlowSeconds":100}}'
+    $investigationBody = '{"investigationId":"inv-docker-check"}'
+
+    Assert-Equal (Invoke-Api "/internal/fds/behavior-score/predict" "" $scoreBody).Status 401 "score-no-auth"
+    Assert-Equal (Invoke-Api "/internal/fds/investigations/run" "" $investigationBody).Status 401 "investigation-no-auth"
+    Assert-Equal (Invoke-Api "/internal/fds/behavior-score/predict" $investigationToken $scoreBody).Status 401 "investigation-token-on-score"
+    Assert-Equal (Invoke-Api "/internal/fds/behavior-score/predict" $agentToken $scoreBody).Status 401 "agent-token-on-score"
+    Assert-Equal (Invoke-Api "/internal/fds/investigations/run" $scoreToken $investigationBody).Status 401 "score-token-on-investigation"
+    Assert-Equal (Invoke-Api "/internal/fds/investigations/run" $agentToken $investigationBody).Status 401 "agent-token-on-investigation"
+
+    $scoreResponse = Invoke-Api "/internal/fds/behavior-score/predict" $scoreToken $scoreBody
+    Assert-Equal $scoreResponse.Status 200 "stored-model-score"
+    $scoreData = $scoreResponse.Body | ConvertFrom-Json
+    Assert-Equal $scoreData.data.modelVersion "p6-scale-50k-expanded-v1" "selected-model-version"
+    if ($scoreData.data.behaviorRiskScore -lt 0 -or $scoreData.data.behaviorRiskScore -gt 1) {
+        throw "behaviorRiskScore is outside [0,1]"
+    }
+    Write-Host "PASS behavior-score-range"
+
+    # Runtime-only secrets must never become image metadata or build layers.
+    $history = docker history --no-trunc $Image | Out-String
+    foreach ($forbidden in @($scoreToken, $investigationToken, $agentToken, "synthetic-be.invalid")) {
+        if ($history.Contains($forbidden)) { throw "docker history contains forbidden runtime value" }
+    }
+    Write-Host "PASS docker-history-secret-scan"
+
+    $size = docker image inspect $Image --format '{{.Size}}'
+    Write-Host "IMAGE_SIZE_BYTES=$size"
+    docker history $Image
+    if ($LASTEXITCODE -ne 0) { throw "docker history failed" }
+} finally {
+    # Remove only the task-owned validation container and leave the requested image intact.
+    docker rm --force $ContainerName 2>$null | Out-Null
+}

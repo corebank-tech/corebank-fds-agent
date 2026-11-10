@@ -115,6 +115,8 @@ $env:FDS_SCORE_SERVICE_TOKEN = '<비공개 서비스 토큰>'
 .venv/Scripts/python.exe -m unittest discover -s tests -p test_api.py -v
 ```
 
+기동 후 Swagger 계약 화면은 `http://127.0.0.1:8000/docs`, OpenAPI JSON은 `http://127.0.0.1:8000/openapi.json`에서 확인한다. `/redoc`과 브라우저 CORS는 비활성화되어 있으며 배포 프록시는 이 내부 문서 경로를 외부에 공개하지 않는다.
+
 ## A3 보류 사건 조사 Agent
 
 LangGraph 조사 실행은 `POST /internal/fds/investigations/run`으로 제공한다. 서버→Python 호출 계약은 현재 [A3 계약 제안·재현 문서](docs/phase2/p6_fds_a3_investigation_contract.md)에 명시했으며 `corebank-server` 정본 합의가 남아 있다. 문서에 별도 조사 실행·Agent Tool 토큰, 기동 명령, 목 BE 계약 테스트와 B4 연동 책임을 기록했다.
@@ -131,4 +133,34 @@ LangGraph 조사 실행은 `POST /internal/fds/investigations/run`으로 제공�
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify_a3_o1.ps1 `
   -AgentBaseUrl 'http://127.0.0.1:8000'
+```
+
+## Python Agent Docker 로컬 실행
+
+이미지는 Python 3.11에서 A2·A3 API와 선택된 `p6-scale-50k-expanded-v1` 모델만 실행한다. 빌드 컨텍스트와 이미지에는 문서·테스트·Git 정보·가상환경·CSV·JSONL·다른 실험 모델·비밀 환경 파일을 포함하지 않는다. Registry push와 EC2 Compose 연결은 B4 완료 후 진행한다.
+
+```powershell
+docker build -t corebank-fds-agent:local .
+
+docker run --detach --rm --name corebank-fds-agent-local `
+  --publish '127.0.0.1:18080:8000' `
+  --env 'FDS_SCORE_SERVICE_TOKEN=O1-SYNTHETIC-SCORE' `
+  --env 'FDS_INVESTIGATION_SERVICE_TOKEN=O1-SYNTHETIC-INVESTIGATION' `
+  --env 'FDS_AGENT_SERVICE_TOKEN=O1-SYNTHETIC-AGENT' `
+  --env 'FDS_BE_INTERNAL_BASE_URL=http://synthetic-be.invalid' `
+  corebank-fds-agent:local
+
+docker rm --force corebank-fds-agent-local
+```
+
+전체 로컬 검증은 이미지를 다시 빌드하고 Python 버전, 비 root 사용자, 모델·피처 해시, 포함 파일, 토큰 분리, 저장 모델 점수, 이미지 이력을 확인한다. 실패하면 0이 아닌 종료 코드로 끝나며 검증 컨테이너만 삭제하고 이미지는 유지한다.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify_docker_image.ps1
+```
+
+이미지 안의 해시는 다음 명령으로 설정값과 직접 비교할 수 있다.
+
+```powershell
+docker run --rm corebank-fds-agent:local python -c "import hashlib,json,pathlib; p=pathlib.Path('/app/fds_agent'); c=json.loads((p/'inference_config.json').read_text()); print(hashlib.sha256((p/c['modelPath']).read_bytes()).hexdigest(), c['modelSha256']); print(hashlib.sha256((p/c['featureSchemaPath']).read_bytes()).hexdigest(), c['featureSchemaSha256'])"
 ```

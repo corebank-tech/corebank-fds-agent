@@ -1,0 +1,18 @@
+# Send only the runtime manifest, modules, and selected model artifacts to Docker.
+**
+!Dockerfile
+!.dockerignore
+!requirements-api.txt
+!requirements-model.txt
+!fds_agent/
+!fds_agent/__init__.py
+!fds_agent/api.py
+!fds_agent/inference.py
+!fds_agent/investigation.py
+!fds_agent/inference_config.json
+!fds_agent/feature_schema.json
+!fds_agent/data/
+!fds_agent/data/scale_50k_v1/
+!fds_agent/data/scale_50k_v1/expanded/
+!fds_agent/data/scale_50k_v1/expanded/model.json
+!fds_agent/data/scale_50k_v1/expanded/training_config.json

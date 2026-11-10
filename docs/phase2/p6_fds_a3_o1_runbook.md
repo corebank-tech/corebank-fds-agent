@@ -41,7 +41,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify_a3_o1.ps1
   -AgentBaseUrl 'http://127.0.0.1:8000'
 ```
 
-기동 터미널에서 `Ctrl+C`로 종료한다. 이 서비스는 공개 상태 확인 API를 두지 않으므로, 인증 없는 내부 API 요청이 401을 반환하면 HTTP 프로세스가 응답하며 내부 경로가 인증으로 보호된다는 뜻이다.
+기동 터미널에서 `Ctrl+C`로 종료한다. 계약 확인용 Swagger는 `http://127.0.0.1:8000/docs`, OpenAPI JSON은 `http://127.0.0.1:8000/openapi.json`에서 확인한다. 인증 없는 내부 API 요청이 401을 반환하면 HTTP 프로세스가 응답하며 내부 실행 경로가 인증으로 보호된다는 뜻이다. Compose·프록시는 Swagger와 내부 API 경로를 외부에 공개하지 않는다.
 
 ## 4. 모델·피처·계약 버전
 
@@ -128,3 +128,35 @@ B1·B2 통합에서는 고정 목 사건으로 행동 입력·성공 이체 연�
 - 최종 실패의 `FAILED` 저장과 이체 `HELD` 유지
 
 실제 Compose·프록시·BE가 없는 로컬 실행은 Python API와 로컬 Uvicorn 로그까지만 검증한다. 그 결과를 실제 O1 배포 통과로 표시하지 않는다.
+
+## 10. Python Agent 이미지 로컬 검증
+
+저장소 루트의 `Dockerfile`은 Python 3.11 slim 이미지에 A2·A3 실행 모듈, 두 requirements 파일, 추론 설정·피처 명세와 선택된 50k 확장 모델·학습 설정만 복사한다. `.dockerignore`의 허용 목록은 `.git`, `.venv`, `docs`, `tests`, 캐시, 비밀 파일, CSV·JSONL, 선택하지 않은 모델과 실험 산출물이 빌드 컨텍스트에 들어가지 않게 한다. 컨테이너는 UID/GID `10001`로 실행하고 8000번 포트는 이미지 메타데이터에만 선언한다.
+
+```powershell
+docker build -t corebank-fds-agent:local .
+
+docker run --detach --rm --name corebank-fds-agent-local `
+  --publish '127.0.0.1:18080:8000' `
+  --env 'FDS_SCORE_SERVICE_TOKEN=O1-SYNTHETIC-SCORE' `
+  --env 'FDS_INVESTIGATION_SERVICE_TOKEN=O1-SYNTHETIC-INVESTIGATION' `
+  --env 'FDS_AGENT_SERVICE_TOKEN=O1-SYNTHETIC-AGENT' `
+  --env 'FDS_BE_INTERNAL_BASE_URL=http://synthetic-be.invalid' `
+  corebank-fds-agent:local
+
+docker rm --force corebank-fds-agent-local
+```
+
+실제 토큰과 BE 주소는 이미지의 `ARG`, `ENV`, label 또는 layer에 넣지 않고 컨테이너 생성 시 비공개 `env_file`로 주입한다. 위 명령의 값은 로컬 검증 전용 합성값이다.
+
+모델·피처 해시와 이미지 실행 조건은 자동 스크립트로 확인한다.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify_docker_image.ps1
+```
+
+스크립트는 Python 3.11, 비 root 실행, Uvicorn 기동, 인증 없는 요청 401, 세 토큰의 교차 사용 거부, 저장 모델 점수, 설정과 산출물 SHA-256, 파일 허용 목록과 `docker history`의 합성 비밀값 부재를 확인한다. 검증 후 전용 컨테이너를 삭제하고 `corebank-fds-agent:local` 이미지는 남긴다.
+
+2026-11-10 로컬 빌드와 자동 검증이 성공했다. 최종 이미지의 Python은 3.11.18이고 컨테이너 UID는 10001이었다. 모델 버전 `p6-scale-50k-expanded-v1`, 피처 버전 `p6-behavior-v1` 및 두 SHA-256이 설정과 일치했고 정상 점수 요청, Swagger 응답과 인증 분리 검사가 통과했다. CPU 추론에 사용하지 않는 선택적 CUDA collective 패키지를 제거한 최종 이미지 크기는 1,161,003,327바이트이며, 주요 애플리케이션 의존성 레이어는 약 703MB다.
+
+Registry push, EC2 배포, `corebank-server` Compose 서비스·사설 네트워크·프록시 연결은 이 이미지 검증의 범위 밖이며 B4 완료 후 수행한다.

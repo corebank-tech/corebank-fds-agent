@@ -110,9 +110,14 @@ class ApiTests(unittest.TestCase):
         self.assert_error(slow.post(PATH, headers=AUTH, json=REQUEST),
                           504, "SCORE_INFERENCE_TIMEOUT")
 
-    def test_no_public_docs_or_cors(self):
-        self.assertEqual(self.client.get("/openapi.json").status_code, 404)
-        self.assertEqual(self.client.get("/docs").status_code, 404)
+    def test_swagger_is_available_without_enabling_cors(self):
+        schema = self.client.get("/openapi.json")
+        self.assertEqual(schema.status_code, 200)
+        self.assertIn(PATH, schema.json()["paths"])
+        docs = self.client.get("/docs")
+        self.assertEqual(docs.status_code, 200)
+        self.assertIn("swagger-ui", docs.text.lower())
+        self.assertEqual(self.client.get("/redoc").status_code, 404)
         response = self.client.options(PATH, headers={"Origin": "https://example.com",
                                                      "Access-Control-Request-Method": "POST"})
         self.assertNotIn("access-control-allow-origin", response.headers)

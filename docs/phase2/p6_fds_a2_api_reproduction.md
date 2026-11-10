@@ -14,7 +14,7 @@ $env:FDS_SCORE_SERVICE_TOKEN = '<비공개 서비스 토큰>'
 .venv/Scripts/python.exe -m uvicorn fds_agent.api:app --host 127.0.0.1 --port 8000
 ```
 
-`127.0.0.1`은 로컬 검증용이다. 배포 시 사설 Compose 네트워크에서만 BE가 접근하게 하고 외부 프록시 경로를 만들지 않는다. 다른 호스트에 둘 때 내부 TLS를 적용한다. 토큰이 없으면 요청은 401로 거부된다. `/docs`, `/openapi.json`과 브라우저 CORS는 제공하지 않는다.
+`127.0.0.1`은 로컬 검증용이다. 배포 시 사설 Compose 네트워크에서만 BE가 접근하게 하고 외부 프록시 경로를 만들지 않는다. 다른 호스트에 둘 때 내부 TLS를 적용한다. 토큰이 없으면 내부 API 요청은 401로 거부된다. 계약 확인을 위해 `/docs`와 `/openapi.json`을 제공하지만 브라우저 CORS와 `/redoc`은 제공하지 않는다. 배포 프록시는 내부 API와 Swagger 경로를 외부에 공개하지 않는다.
 
 ## 요청
 

@@ -80,7 +80,8 @@ def create_app(
     outgoing_agent_token = (agent_token if agent_token is not None
                             else os.getenv("FDS_AGENT_SERVICE_TOKEN"))
     agent_be_url = be_base_url if be_base_url is not None else os.getenv("FDS_BE_INTERNAL_BASE_URL")
-    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    # Keep Swagger available for contract checks while leaving the alternate ReDoc UI disabled.
+    app = FastAPI(docs_url="/docs", redoc_url=None, openapi_url="/openapi.json")
     try:
         scorer = scorer_factory()
     except ModelUnavailable:
