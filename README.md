@@ -115,7 +115,7 @@ $env:FDS_SCORE_SERVICE_TOKEN = '<비공개 서비스 토큰>'
 .venv/Scripts/python.exe -m unittest discover -s tests -p test_api.py -v
 ```
 
-기동 후 Swagger 계약 화면은 `http://127.0.0.1:8000/docs`, OpenAPI JSON은 `http://127.0.0.1:8000/openapi.json`에서 확인한다. `/redoc`과 브라우저 CORS는 비활성화되어 있으며 배포 프록시는 이 내부 문서 경로를 외부에 공개하지 않는다.
+기동 후 Swagger 계약 화면은 `http://127.0.0.1:8000/docs`, OpenAPI JSON은 `http://127.0.0.1:8000/openapi.json`에서 확인한다. 두 내부 API의 JSON 요청 본문, 성공 응답과 계약된 오류 응답을 표시하며 인증 우선 수동 검증 때문에 기본 422는 노출하지 않는다. 조사 실행 계약은 정본 합의 전 제안 상태다. `/redoc`과 브라우저 CORS는 비활성화되어 있으며 배포 프록시는 이 내부 문서 경로를 외부에 공개하지 않는다.
 
 ## A3 보류 사건 조사 Agent
 
@@ -137,7 +137,15 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify_a3_o1.ps1
 
 ## Python Agent Docker 로컬 실행
 
-이미지는 Python 3.11에서 A2·A3 API와 선택된 `p6-scale-50k-expanded-v1` 모델만 실행한다. 빌드 컨텍스트와 이미지에는 문서·테스트·Git 정보·가상환경·CSV·JSONL·다른 실험 모델·비밀 환경 파일을 포함하지 않는다. Registry push와 EC2 Compose 연결은 B4 완료 후 진행한다.
+이미지는 Python 3.11에서 A2·A3 API와 선택된 `p6-scale-50k-expanded-v1` 모델만 실행한다. 기반 이미지는 `python:3.11.18-slim-bookworm`의 digest로 고정한다. Docker 런타임은 `requirements-runtime.in`의 직접 의존성을 Linux/Python 3.11에서 해시 포함 `requirements-runtime.lock`으로 고정하며 CPU 전용 `xgboost-cpu`를 사용한다. 학습 재현용 `requirements-model.txt`는 변경하지 않는다. 빌드 컨텍스트와 이미지에는 문서·테스트·Git 정보·가상환경·CSV·JSONL·다른 실험 모델·비밀 환경 파일을 포함하지 않는다. Registry push와 EC2 Compose 연결은 B4 완료 후 진행한다.
+
+런타임 잠금 파일은 Docker와 같은 Linux/Python 3.11 환경에서 다음과 같이 갱신한다.
+
+```powershell
+docker run --rm --user 0:0 --volume "${PWD}:/work" --workdir /work `
+  python:3.11.18-slim-bookworm@sha256:a83ba18aef0f865b1a4a611c2cf460fe446f2795673bbb9fe43be570439e3b39 `
+  sh -c "python -m pip install pip-tools==7.5.2 && python -m piptools compile --strip-extras --generate-hashes --output-file=requirements-runtime.lock requirements-runtime.in"
+```
 
 ```powershell
 docker build -t corebank-fds-agent:local .
@@ -153,11 +161,13 @@ docker run --detach --rm --name corebank-fds-agent-local `
 docker rm --force corebank-fds-agent-local
 ```
 
-전체 로컬 검증은 이미지를 다시 빌드하고 Python 버전, 비 root 사용자, 모델·피처 해시, 포함 파일, 토큰 분리, 저장 모델 점수, 이미지 이력을 확인한다. 실패하면 0이 아닌 종료 코드로 끝나며 검증 컨테이너만 삭제하고 이미지는 유지한다.
+전체 로컬 검증은 이미지를 다시 빌드하고 `pip check`, XGBoost 버전, Python 버전, 비 root 사용자, 모델·피처 해시, 고정 사건 점수, OpenAPI 계약, 포함 파일, 토큰 분리와 이미지 이력을 확인한다. 지정한 컨테이너 이름이 이미 있으면 빌드 전에 실패하며 기존 컨테이너를 보존한다. 정상 실행에서도 스크립트가 생성한 ID와 일치하는 컨테이너만 삭제하고 이미지는 유지한다.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify_docker_image.ps1
 ```
+
+2026-11-10 검증 이미지 크기는 `804,037,854`바이트였다. 컨테이너 내부 `pip check`와 고정 C01 점수 `0.008967091329395771` 검증이 통과했다.
 
 이미지 안의 해시는 다음 명령으로 설정값과 직접 비교할 수 있다.
 

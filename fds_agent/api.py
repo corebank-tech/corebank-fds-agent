@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import copy
 import hmac
 import os
 from collections.abc import Callable
@@ -47,6 +48,67 @@ class ScoreRequest(BaseModel):
     features: Features
 
 
+class ErrorResponse(BaseModel):
+    code: str
+    message: str
+    data: None = None
+
+
+class ScoreData(BaseModel):
+    transferHoldId: StrictInt
+    flowId: StrictStr
+    behaviorRiskScore: float = Field(ge=0, le=1)
+    modelVersion: StrictStr
+    featureVersion: StrictStr
+
+
+class ScoreResponse(BaseModel):
+    code: str
+    message: str
+    data: ScoreData
+
+
+class InvestigationData(BaseModel):
+    investigationId: StrictStr
+    transferHoldId: StrictInt
+    status: StrictStr
+
+
+class InvestigationResponse(BaseModel):
+    code: str
+    message: str
+    data: InvestigationData
+
+
+def _inline_schema(model: type[BaseModel]) -> dict[str, Any]:
+    """Inline Pydantic definitions so a manual request body remains valid OpenAPI."""
+    schema = model.model_json_schema()
+    definitions = schema.pop("$defs", {})
+
+    def resolve(value: Any) -> Any:
+        if isinstance(value, dict):
+            reference = value.get("$ref")
+            if isinstance(reference, str) and reference.startswith("#/$defs/"):
+                name = reference.rsplit("/", 1)[-1]
+                return resolve(copy.deepcopy(definitions[name]))
+            return {key: resolve(item) for key, item in value.items()}
+        if isinstance(value, list):
+            return [resolve(item) for item in value]
+        return value
+
+    return resolve(schema)
+
+
+def _request_body(model: type[BaseModel], description: str) -> dict[str, Any]:
+    return {"requestBody": {"required": True, "description": description,
+            "content": {"application/json": {"schema": _inline_schema(model)}}}}
+
+
+def _error_responses(statuses: tuple[int, ...]) -> dict[int, dict[str, Any]]:
+    return {status: {"model": ErrorResponse, "description": "계약된 안전한 오류 응답"}
+            for status in statuses}
+
+
 ERRORS = {
     "invalid": (400, "SCORE_INVALID_REQUEST", "추론 입력을 확인할 수 없습니다."),
     "unauthorized": (401, "SCORE_UNAUTHORIZED", "인증할 수 없습니다."),
@@ -87,7 +149,12 @@ def create_app(
     except ModelUnavailable:
         scorer = None
 
-    @app.post(PATH)
+    @app.post(
+        PATH,
+        response_model=ScoreResponse,
+        responses=_error_responses((400, 401, 409, 500, 503, 504)),
+        openapi_extra=_request_body(ScoreRequest, "A2-1 내부 행동 점수 추론 요청"),
+    )
     async def predict(request: Request) -> JSONResponse:
         supplied = request.headers.get("Authorization", "")
         expected = f"Bearer {token}" if token else ""
@@ -118,7 +185,12 @@ def create_app(
             return _error("failed")
         return JSONResponse(content={"code": "0000", "message": "정상 처리되었습니다.", "data": result})
 
-    @app.post(INVESTIGATION_PATH)
+    @app.post(
+        INVESTIGATION_PATH,
+        response_model=InvestigationResponse,
+        responses=_error_responses((400, 401, 500, 502, 503, 504)),
+        openapi_extra=_request_body(AgentInput, "A3 조사 실행 계약 제안 요청"),
+    )
     async def investigate(request: Request) -> JSONResponse:
         supplied = request.headers.get("Authorization", "")
         expected = f"Bearer {incoming_agent_token}" if incoming_agent_token else ""

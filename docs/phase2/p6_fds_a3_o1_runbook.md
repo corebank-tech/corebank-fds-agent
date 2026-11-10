@@ -131,7 +131,9 @@ B1·B2 통합에서는 고정 목 사건으로 행동 입력·성공 이체 연�
 
 ## 10. Python Agent 이미지 로컬 검증
 
-저장소 루트의 `Dockerfile`은 Python 3.11 slim 이미지에 A2·A3 실행 모듈, 두 requirements 파일, 추론 설정·피처 명세와 선택된 50k 확장 모델·학습 설정만 복사한다. `.dockerignore`의 허용 목록은 `.git`, `.venv`, `docs`, `tests`, 캐시, 비밀 파일, CSV·JSONL, 선택하지 않은 모델과 실험 산출물이 빌드 컨텍스트에 들어가지 않게 한다. 컨테이너는 UID/GID `10001`로 실행하고 8000번 포트는 이미지 메타데이터에만 선언한다.
+저장소 루트의 `Dockerfile`은 `python:3.11.18-slim-bookworm@sha256:a83ba18aef0f865b1a4a611c2cf460fe446f2795673bbb9fe43be570439e3b39`를 기반으로 A2·A3 실행 모듈, 추론 설정·피처 명세와 선택된 50k 확장 모델·학습 설정만 복사한다. Docker 런타임은 `requirements-runtime.in`에서 생성한 해시 포함 `requirements-runtime.lock`으로 직접·전이 의존성을 고정하고 CPU 전용 `xgboost-cpu==3.2.0`을 사용한다. 로컬 학습 재현용 `requirements-model.txt`는 이미지 설치 입력으로 사용하지 않는다. `.dockerignore`의 허용 목록은 `.git`, `.venv`, `docs`, `tests`, 캐시, 비밀 파일, CSV·JSONL, 선택하지 않은 모델과 실험 산출물이 빌드 컨텍스트에 들어가지 않게 한다. 컨테이너는 UID/GID `10001`로 실행하고 8000번 포트는 이미지 메타데이터에만 선언한다.
+
+잠금 파일은 Docker와 동일한 Linux/Python 3.11 기반 이미지에서 `pip-tools==7.5.2`의 `pip-compile --strip-extras --generate-hashes`로 갱신한다. 정확한 명령은 README에 기록되어 있다.
 
 ```powershell
 docker build -t corebank-fds-agent:local .
@@ -155,8 +157,8 @@ docker rm --force corebank-fds-agent-local
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify_docker_image.ps1
 ```
 
-스크립트는 Python 3.11, 비 root 실행, Uvicorn 기동, 인증 없는 요청 401, 세 토큰의 교차 사용 거부, 저장 모델 점수, 설정과 산출물 SHA-256, 파일 허용 목록과 `docker history`의 합성 비밀값 부재를 확인한다. 검증 후 전용 컨테이너를 삭제하고 `corebank-fds-agent:local` 이미지는 남긴다.
+스크립트는 Python 3.11, 비 root 실행, `pip check`, XGBoost import, Uvicorn 기동, 인증 없는 요청 401, 세 토큰의 교차 사용 거부, 저장 모델의 고정 점수, 설정과 산출물 SHA-256, Swagger 요청·성공·오류 계약, 파일 허용 목록과 `docker history`의 합성 비밀값 부재를 확인한다. 지정한 컨테이너 이름이 실행 중이거나 중지된 상태로 이미 존재하면 빌드 전에 실패하고 해당 컨테이너를 보존한다. 정상 검증 후에는 스크립트가 생성한 ID와 일치하는 전용 컨테이너만 삭제하고 `corebank-fds-agent:local` 이미지는 남긴다.
 
-2026-11-10 로컬 빌드와 자동 검증이 성공했다. 최종 이미지의 Python은 3.11.18이고 컨테이너 UID는 10001이었다. 모델 버전 `p6-scale-50k-expanded-v1`, 피처 버전 `p6-behavior-v1` 및 두 SHA-256이 설정과 일치했고 정상 점수 요청, Swagger 응답과 인증 분리 검사가 통과했다. CPU 추론에 사용하지 않는 선택적 CUDA collective 패키지를 제거한 최종 이미지 크기는 1,161,003,327바이트이며, 주요 애플리케이션 의존성 레이어는 약 703MB다.
+2026-11-10 로컬 빌드와 자동 검증이 성공했다. 최종 이미지의 Python은 3.11.18이고 컨테이너 UID는 10001이었다. `pip check`, XGBoost 3.2.0 import, 모델 버전 `p6-scale-50k-expanded-v1`, 피처 버전 `p6-behavior-v1`, 두 SHA-256과 고정 C01 점수 `0.008967091329395771` 검증이 통과했다. 두 API의 Swagger 요청·응답 계약과 인증 분리도 확인했다. CPU 전용 최종 이미지 크기는 804,037,854바이트이며 주요 애플리케이션 의존성 레이어는 약 476MB다.
 
 Registry push, EC2 배포, `corebank-server` Compose 서비스·사설 네트워크·프록시 연결은 이 이미지 검증의 범위 밖이며 B4 완료 후 수행한다.

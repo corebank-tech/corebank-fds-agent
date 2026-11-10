@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM python:3.11-slim-bookworm
+FROM python:3.11.18-slim-bookworm@sha256:a83ba18aef0f865b1a4a611c2cf460fe446f2795673bbb9fe43be570439e3b39
 
 # Keep Python output visible and avoid leaving pip caches in the runtime image.
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -10,10 +10,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-COPY requirements-model.txt requirements-api.txt ./
-# The selected CPU model does not use XGBoost's optional CUDA collective library.
-RUN python -m pip install --no-cache-dir --requirement requirements-api.txt \
-    && python -m pip uninstall --yes nvidia-nccl-cu12
+COPY requirements-runtime.lock ./
+# Install the hash-locked CPU runtime without CUDA or training-only packages.
+RUN python -m pip install --no-cache-dir --require-hashes \
+    --requirement requirements-runtime.lock
 
 # Run the private API with a dedicated user that can only read packaged artifacts.
 RUN groupadd --system --gid 10001 fds-agent \

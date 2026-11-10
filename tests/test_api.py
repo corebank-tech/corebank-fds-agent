@@ -113,7 +113,28 @@ class ApiTests(unittest.TestCase):
     def test_swagger_is_available_without_enabling_cors(self):
         schema = self.client.get("/openapi.json")
         self.assertEqual(schema.status_code, 200)
-        self.assertIn(PATH, schema.json()["paths"])
+        paths = schema.json()["paths"]
+        self.assertIn(PATH, paths)
+        self.assertIn("/internal/fds/investigations/run", paths)
+        expected_statuses = {
+            PATH: {"200", "400", "401", "409", "500", "503", "504"},
+            "/internal/fds/investigations/run":
+                {"200", "400", "401", "500", "502", "503", "504"},
+        }
+        for path, statuses in expected_statuses.items():
+            operation = paths[path]["post"]
+            self.assertIn("requestBody", operation)
+            self.assertTrue(operation["requestBody"]["required"])
+            self.assertEqual(set(operation["responses"]), statuses)
+            self.assertNotIn("422", operation["responses"])
+            self.assertTrue(operation["responses"]["200"]["content"]
+                            ["application/json"]["schema"])
+        score_request = paths[PATH]["post"]["requestBody"]["content"]
+        score_request = score_request["application/json"]["schema"]
+        self.assertEqual(set(score_request["required"]),
+                         {"transferHoldId", "flowId", "featureVersion", "features"})
+        self.assertEqual(score_request["properties"]["features"]["properties"]
+                         ["backCount"]["maximum"], 100)
         docs = self.client.get("/docs")
         self.assertEqual(docs.status_code, 200)
         self.assertIn("swagger-ui", docs.text.lower())

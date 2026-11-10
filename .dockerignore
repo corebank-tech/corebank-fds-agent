@@ -4,6 +4,7 @@
 !.dockerignore
 !requirements-api.txt
 !requirements-model.txt
+!requirements-runtime.lock
 !fds_agent/
 !fds_agent/__init__.py
 !fds_agent/api.py
