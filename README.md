@@ -123,3 +123,12 @@ LangGraph 조사 실행은 `POST /internal/fds/investigations/run`으로 제공�
 .venv/Scripts/python.exe -m pip install -r requirements-api.txt
 .venv/Scripts/python.exe -m unittest discover -s tests -p test_investigation_api.py -v
 ```
+
+## A3-4 O1 통합·운영 검증
+
+[O1 실행 절차](docs/phase2/p6_fds_a3_o1_runbook.md)에 서비스별 토큰, 비밀값 주입, 모델·피처 해시, 시간 제한, 고정 목 사건과 로그·외부 노출 검증 절차를 기록했다. 로컬 Agent가 실행 중이면 합성 토큰을 환경변수에 주입한 뒤 아래 스크립트로 인증 분리와 안전한 오류 응답을 확인한다. 로그·BE·외부 프록시 주소를 전달하지 않은 검사는 `SKIPPED`로 표시된다.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify_a3_o1.ps1 `
+  -AgentBaseUrl 'http://127.0.0.1:8000'
+```

@@ -1,0 +1,130 @@
+# A3-4 O1 통합 계약·운영 준비
+
+## 1. 상태와 정본 경계
+
+P6 정본은 `corebank-server/docs/phase2/p6_fds_ai_agent_spec.md`와 `p6_fds_integration_contract.md`다. 이 저장소의 `docs/reference/`는 작업용 복사본이다. 2026-11-10 확인 시 두 정본과 복사본의 SHA-256은 각각 일치했다.
+
+BE → Python 조사 실행 경로와 입력은 [A3 조사 실행 계약](p6_fds_a3_investigation_contract.md)의 **제안**이다. B4가 정본에 반영하고 합의하기 전에는 확정 계약으로 취급하지 않는다.
+
+## 2. 인증과 비밀값 주입
+
+| 방향 | 용도 | 환경변수 |
+|---|---|---|
+| BE → Python | 행동 점수 추론 | `FDS_SCORE_SERVICE_TOKEN` |
+| BE → Python | 조사 실행 | `FDS_INVESTIGATION_SERVICE_TOKEN` |
+| Python → BE | 거래 이력·수취인 맥락·보고서 | `FDS_AGENT_SERVICE_TOKEN` |
+
+세 값은 모두 달라야 한다. 점수 토큰으로 조사 API를 호출하거나 조사·Agent 토큰으로 점수 API를 호출하면 401이어야 한다. Agent 토큰은 BE의 계약된 내부 경로 세 개 외에는 권한이 없어야 한다.
+
+로컬에서는 현재 PowerShell 프로세스에만 값을 주입한다. 아래 값은 합성 검증값이며 운영에 사용하지 않는다.
+
+```powershell
+$env:FDS_SCORE_SERVICE_TOKEN = 'O1-SYNTHETIC-SCORE'
+$env:FDS_INVESTIGATION_SERVICE_TOKEN = 'O1-SYNTHETIC-INVESTIGATION'
+$env:FDS_AGENT_SERVICE_TOKEN = 'O1-SYNTHETIC-AGENT'
+$env:FDS_BE_INTERNAL_BASE_URL = 'http://corebank-server:8080'
+```
+
+발표 VM에서는 Git 저장소 밖의 비공개 `env_file`을 BE와 Agent 컨테이너에 읽기 전용으로 주입한다. 실제 값을 문서·Git·Compose YAML·명령 이력·로그에 쓰지 않는다. 값을 바꾸면 `docker compose up -d --force-recreate <service>`로 컨테이너를 재생성한다. `docker restart`는 컨테이너 환경변수를 갱신하지 않는다.
+
+## 3. 설치·기동·확인·종료
+
+```powershell
+.venv/Scripts/python.exe -m pip install -r requirements-api.txt
+.venv/Scripts/python.exe -m uvicorn fds_agent.api:app --host 127.0.0.1 --port 8000 --log-level info
+```
+
+별도 PowerShell에서 인증과 안전한 오류 응답을 확인한다.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify_a3_o1.ps1 `
+  -AgentBaseUrl 'http://127.0.0.1:8000'
+```
+
+기동 터미널에서 `Ctrl+C`로 종료한다. 이 서비스는 공개 상태 확인 API를 두지 않으므로, 인증 없는 내부 API 요청이 401을 반환하면 HTTP 프로세스가 응답하며 내부 경로가 인증으로 보호된다는 뜻이다.
+
+## 4. 모델·피처·계약 버전
+
+| 항목 | 고정값 |
+|---|---|
+| 모델 | `fds_agent/data/scale_50k_v1/expanded/model.json` |
+| 모델 버전 | `p6-scale-50k-expanded-v1` |
+| 모델 SHA-256 | `c0e7d6b29b6ef6ca4f211b83851d1e9632b9347b5dd7b636400f0fe141c7fbfe` |
+| 피처 버전 | `p6-behavior-v1` |
+| 피처 명세 SHA-256 | `ab7f4e85c35de026829d1c86a1f299e85800947145fe439e20bd313fc9894458` |
+| 정본 AI 명세 SHA-256 | `59d6e95957bd3a064d38c268ff8473f6f7a379cf92263320e61033f648af1321` |
+| 정본 연동 계약 SHA-256 | `6bb682d04222352d207534733fb93afc521c2b01b404d500f93c3b389ca4f838` |
+
+실행 설정의 정본은 `fds_agent/inference_config.json`이다. 기동할 때 모델·피처 파일의 해시와 학습 설정을 다시 검증한다. 이 출력은 설계한 합성 행동 데이터의 분류 점수이며 실제 사기 확률이나 실제 고객 사기 탐지 성능이 아니다.
+
+## 5. 시간·재시도·저장 책임
+
+| 구간 | 제한·책임 |
+|---|---|
+| 점수 추론 | Python 요청당 3초 |
+| Agent → BE 내부 호출 | 호출당 5초, 한 조사에서 최대 3회 |
+| 조사 실행 | 시도당 60초 |
+| 조사 재시도 | BE가 같은 `investigationId`로 즉시·1분·5분 뒤 총 3회 |
+| 상태·보고서 저장 | BE B4가 내구성·멱등성을 보장 |
+
+Python은 자동 재시도하지 않고 조사 작업·점수·보고서를 로컬에 저장하지 않는다. 보고서 제출에는 `Idempotency-Key: <investigationId>`를 사용한다.
+
+## 6. 고정 목 사건
+
+기계 판독 입력과 기대값은 `docs/phase2/fixtures/o1_investigation_cases.json`에 고정한다.
+
+| 사건 | 예상 호출 | 예상 결과 |
+|---|---|---|
+| `tool1_only` | history → report, 2회 | 200 `COMPLETED`, 추가 발견 없음 |
+| `tool2_required` | history → recipient-context → report, 3회 | 200 `COMPLETED`, 반복 금액·다른 출금계좌 발견 |
+| `score_unavailable` | history → report, 2회 | 점수 없이 200 `COMPLETED` |
+| `tool_timeout` | history, 1회 | 502 `INVESTIGATION_FAILED` |
+| `unknown_evidence` | history → report, 2회 | BE가 미조회 근거 ID를 거부해 502 |
+| `duplicate_investigation` | 각 시도 history → report | 같은 조사 ID·멱등 키 사용 |
+
+`unknown_evidence`는 Python의 결정적 보고서 생성기가 만들지 않는 입력을 BE 방어 경계에서 재현하는 사건이다. 실제 BE는 보고서 근거 ID를 자체 조회 결과와 다시 대조해야 한다.
+
+## 7. 로그 마스킹 검증
+
+검증 스크립트는 합성 원문 계좌 `123456789012`와 marker를 포함한 잘못된 요청을 보내고 응답을 검사한다. 로그 파일을 지정하면 토큰·원문 계좌·요청 marker·`Traceback`도 검색한다.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify_a3_o1.ps1 `
+  -AgentBaseUrl 'http://127.0.0.1:8000' `
+  -LogPath '.tmp/o1-agent.log;.tmp/o1-be.log;.tmp/o1-proxy.log'
+```
+
+Compose 환경에서는 서비스 로그를 먼저 저장한다.
+
+```powershell
+docker compose logs --no-color corebank-fds-agent corebank-server 2>&1 |
+  Set-Content -Encoding UTF8 .tmp/o1-compose.log
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify_a3_o1.ps1 `
+  -LogPath '.tmp/o1-compose.log'
+```
+
+Nginx 등 리버스 프록시의 access/error 로그도 `-LogPath`로 전달한다. 토큰, 원문 계좌번호, 요청 전체 본문, 보고서 자유 텍스트와 내부 스택 추적이 발견되면 실패다. 로그 파일을 전달하지 않으면 검사는 `SKIPPED`다.
+
+## 8. 내부 네트워크 노출 검증
+
+BE와 Agent는 Compose 사설 브리지에서 서비스 이름으로 통신하고 직접 포트를 호스트에 공개하지 않는다. 외부 프록시는 `/internal/fds/**`와 `/api/v1/internal/fds/**`를 라우팅하지 않아야 한다.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify_a3_o1.ps1 `
+  -ExternalBaseUrl 'https://<발표-호스트>'
+```
+
+외부 주소에서 내부 경로가 401을 반환하면 경로가 외부에 도달한 것이므로 실패다. 403 또는 404처럼 프록시가 차단해야 통과한다. 외부 주소를 주지 않으면 `SKIPPED`다.
+
+## 9. B1·B2 및 B4 인계
+
+B1·B2 통합에서는 고정 목 사건으로 행동 입력·성공 이체 연결과 Agent 조회 입력이 맞는지 확인한다. 실제 조사 작업 연동은 B4가 다음을 구현한 뒤 완료로 판정한다.
+
+- `policyEvidence`를 포함한 BE 조사 입력 확장
+- 보류당 조사 작업 한 건의 내구성 저장과 중복 선점
+- 같은 `investigationId`를 사용한 즉시·1분·5분 재시도
+- 보고서 멱등 저장과 같은 키·다른 본문 충돌 처리
+- 응답 유실 후 저장 결과 재조회
+- 최종 실패의 `FAILED` 저장과 이체 `HELD` 유지
+
+실제 Compose·프록시·BE가 없는 로컬 실행은 Python API와 로컬 Uvicorn 로그까지만 검증한다. 그 결과를 실제 O1 배포 통과로 표시하지 않는다.

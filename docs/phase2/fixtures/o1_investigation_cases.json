@@ -1,0 +1,70 @@
+{
+  "contractStatus": "PROPOSED_UNTIL_B4_CANONICAL_AGREEMENT",
+  "fixtureVersion": "p6-a3-o1-v1",
+  "syntheticOnly": true,
+  "baseRequest": {
+    "investigationId": "o1-inv-001",
+    "transferHoldId": 123,
+    "policyCode": "A",
+    "policyEvidence": {"count10m": 3, "amount10m": 1500000},
+    "behaviorSummary": {
+      "backCount": 1,
+      "amountRevisionCount": 2,
+      "confirmActiveSeconds": 71,
+      "behaviorScoreStatus": "AVAILABLE",
+      "behaviorRiskScore": 0.81,
+      "modelVersion": "p6-scale-50k-expanded-v1",
+      "featureVersion": "p6-behavior-v1"
+    },
+    "transferSummary": {"amount": 500000, "recipientAccountMasked": "****1234"}
+  },
+  "cases": [
+    {
+      "id": "tool1_only",
+      "history": {"transferHoldId": 123, "items": [{"refId": 101, "amount": 500000, "transferredAt": "2026-11-03T12:55:00+09:00", "recipientAccountMasked": "****1234"}], "hasMore": false},
+      "expectedPaths": ["GET /api/v1/internal/fds/holds/123/history", "PUT /api/v1/internal/fds/investigations/o1-inv-001/report"],
+      "expectedStatus": 200,
+      "expectedCode": "0000",
+      "expectedFindingCodes": []
+    },
+    {
+      "id": "tool2_required",
+      "history": {"transferHoldId": 123, "items": [{"refId": 101, "amount": 500000, "transferredAt": "2026-11-03T12:55:00+09:00", "recipientAccountMasked": "****1234"}, {"refId": 102, "amount": 500000, "transferredAt": "2026-11-03T12:56:00+09:00", "recipientAccountMasked": "****1234"}], "hasMore": false},
+      "recipientContext": {"transferHoldId": 123, "hasSucceededBeforeWindow": true, "firstSucceededAt": "2026-10-01T09:00:00+09:00", "otherWithdrawalAccountCount": 1},
+      "expectedPaths": ["GET /api/v1/internal/fds/holds/123/history", "GET /api/v1/internal/fds/holds/123/recipient-context", "PUT /api/v1/internal/fds/investigations/o1-inv-001/report"],
+      "expectedStatus": 200,
+      "expectedCode": "0000",
+      "expectedFindingCodes": ["REGULAR_SPLIT_AMOUNTS", "MULTIPLE_SOURCE_ACCOUNTS"]
+    },
+    {
+      "id": "score_unavailable",
+      "requestOverride": {"behaviorSummary": {"backCount": 1, "amountRevisionCount": 2, "confirmActiveSeconds": 71, "behaviorScoreStatus": "UNAVAILABLE", "behaviorRiskScore": null, "modelVersion": null, "featureVersion": null}},
+      "expectedPaths": ["GET /api/v1/internal/fds/holds/123/history", "PUT /api/v1/internal/fds/investigations/o1-inv-001/report"],
+      "expectedStatus": 200,
+      "expectedCode": "0000"
+    },
+    {
+      "id": "tool_timeout",
+      "fault": {"path": "GET /api/v1/internal/fds/holds/123/history", "type": "TIMEOUT"},
+      "expectedStatus": 502,
+      "expectedCode": "INVESTIGATION_FAILED",
+      "reportSubmitted": false
+    },
+    {
+      "id": "unknown_evidence",
+      "reportOverride": {"secondaryFindings": [{"code": "REGULAR_SPLIT_AMOUNTS", "description": "합성 미조회 근거 재현", "evidenceTransferIds": [999], "confidence": "OBSERVED"}]},
+      "beReportResponse": {"status": 400, "code": "FDS_INVALID_EVIDENCE"},
+      "expectedStatus": 502,
+      "expectedCode": "INVESTIGATION_FAILED"
+    },
+    {
+      "id": "duplicate_investigation",
+      "attempts": 2,
+      "expectedInvestigationId": "o1-inv-001",
+      "expectedIdempotencyKey": "o1-inv-001",
+      "expectedStatus": 200,
+      "expectedCode": "0000"
+    }
+  ],
+  "forbiddenLogValues": ["Authorization: Bearer", "123456789012", "O1-REQUEST-BODY-MARKER", "Traceback"]
+}
