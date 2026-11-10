@@ -130,9 +130,9 @@ LangGraph 조사 실행은 `POST /internal/fds/investigations/run`으로 제공�
 
 [O1 실행 절차](docs/phase2/p6_fds_a3_o1_runbook.md)에 서비스별 토큰, 비밀값 주입, 모델·피처 해시, 시간 제한, 고정 목 사건과 로그·외부 노출 검증 절차를 기록했다. 로컬 Agent가 실행 중이면 합성 토큰을 환경변수에 주입한 뒤 아래 스크립트로 인증 분리와 안전한 오류 응답을 확인한다. 로그·BE·외부 프록시 주소를 전달하지 않은 검사는 `SKIPPED`로 표시된다.
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify_a3_o1.ps1 `
-  -AgentBaseUrl 'http://127.0.0.1:8000'
+```bash
+./scripts/verify_a3_o1.sh \
+  --agent-base-url 'http://127.0.0.1:8000'
 ```
 
 ## Python Agent Docker 로컬 실행
@@ -147,15 +147,15 @@ docker run --rm --user 0:0 --volume "${PWD}:/work" --workdir /work `
   sh -c "python -m pip install pip-tools==7.5.2 && python -m piptools compile --strip-extras --generate-hashes --output-file=requirements-runtime.lock requirements-runtime.in"
 ```
 
-```powershell
+```bash
 docker build -t corebank-fds-agent:local .
 
-docker run --detach --rm --name corebank-fds-agent-local `
-  --publish '127.0.0.1:18080:8000' `
-  --env 'FDS_SCORE_SERVICE_TOKEN=O1-SYNTHETIC-SCORE' `
-  --env 'FDS_INVESTIGATION_SERVICE_TOKEN=O1-SYNTHETIC-INVESTIGATION' `
-  --env 'FDS_AGENT_SERVICE_TOKEN=O1-SYNTHETIC-AGENT' `
-  --env 'FDS_BE_INTERNAL_BASE_URL=http://synthetic-be.invalid' `
+docker run --detach --rm --name corebank-fds-agent-local \
+  --publish '127.0.0.1:18080:8000' \
+  --env 'FDS_SCORE_SERVICE_TOKEN=O1-SYNTHETIC-SCORE' \
+  --env 'FDS_INVESTIGATION_SERVICE_TOKEN=O1-SYNTHETIC-INVESTIGATION' \
+  --env 'FDS_AGENT_SERVICE_TOKEN=O1-SYNTHETIC-AGENT' \
+  --env 'FDS_BE_INTERNAL_BASE_URL=http://synthetic-be.invalid' \
   corebank-fds-agent:local
 
 docker rm --force corebank-fds-agent-local
@@ -163,8 +163,8 @@ docker rm --force corebank-fds-agent-local
 
 전체 로컬 검증은 이미지를 다시 빌드하고 `pip check`, XGBoost 버전, Python 버전, 비 root 사용자, 모델·피처 해시, 고정 사건 점수, OpenAPI 계약, 포함 파일, 토큰 분리와 이미지 이력을 확인한다. 지정한 컨테이너 이름이 이미 있으면 빌드 전에 실패하며 기존 컨테이너를 보존한다. 정상 실행에서도 스크립트가 생성한 ID와 일치하는 컨테이너만 삭제하고 이미지는 유지한다.
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify_docker_image.ps1
+```bash
+./scripts/verify_docker_image.sh
 ```
 
 2026-11-10 검증 이미지 크기는 `804,037,854`바이트였다. 컨테이너 내부 `pip check`와 고정 C01 점수 `0.008967091329395771` 검증이 통과했다.

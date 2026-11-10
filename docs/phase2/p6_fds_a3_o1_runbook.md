@@ -16,29 +16,29 @@ BE → Python 조사 실행 경로와 입력은 [A3 조사 실행 계약](p6_fds
 
 세 값은 모두 달라야 한다. 점수 토큰으로 조사 API를 호출하거나 조사·Agent 토큰으로 점수 API를 호출하면 401이어야 한다. Agent 토큰은 BE의 계약된 내부 경로 세 개 외에는 권한이 없어야 한다.
 
-로컬에서는 현재 PowerShell 프로세스에만 값을 주입한다. 아래 값은 합성 검증값이며 운영에 사용하지 않는다.
+로컬에서는 현재 Git Bash 프로세스에만 값을 주입한다. 아래 값은 합성 검증값이며 운영에 사용하지 않는다.
 
-```powershell
-$env:FDS_SCORE_SERVICE_TOKEN = 'O1-SYNTHETIC-SCORE'
-$env:FDS_INVESTIGATION_SERVICE_TOKEN = 'O1-SYNTHETIC-INVESTIGATION'
-$env:FDS_AGENT_SERVICE_TOKEN = 'O1-SYNTHETIC-AGENT'
-$env:FDS_BE_INTERNAL_BASE_URL = 'http://corebank-server:8080'
+```bash
+export FDS_SCORE_SERVICE_TOKEN='O1-SYNTHETIC-SCORE'
+export FDS_INVESTIGATION_SERVICE_TOKEN='O1-SYNTHETIC-INVESTIGATION'
+export FDS_AGENT_SERVICE_TOKEN='O1-SYNTHETIC-AGENT'
+export FDS_BE_INTERNAL_BASE_URL='http://corebank-server:8080'
 ```
 
 발표 VM에서는 Git 저장소 밖의 비공개 `env_file`을 BE와 Agent 컨테이너에 읽기 전용으로 주입한다. 실제 값을 문서·Git·Compose YAML·명령 이력·로그에 쓰지 않는다. 값을 바꾸면 `docker compose up -d --force-recreate <service>`로 컨테이너를 재생성한다. `docker restart`는 컨테이너 환경변수를 갱신하지 않는다.
 
 ## 3. 설치·기동·확인·종료
 
-```powershell
+```bash
 .venv/Scripts/python.exe -m pip install -r requirements-api.txt
 .venv/Scripts/python.exe -m uvicorn fds_agent.api:app --host 127.0.0.1 --port 8000 --log-level info
 ```
 
-별도 PowerShell에서 인증과 안전한 오류 응답을 확인한다.
+별도 Git Bash에서 인증과 안전한 오류 응답을 확인한다.
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify_a3_o1.ps1 `
-  -AgentBaseUrl 'http://127.0.0.1:8000'
+```bash
+./scripts/verify_a3_o1.sh \
+  --agent-base-url 'http://127.0.0.1:8000'
 ```
 
 기동 터미널에서 `Ctrl+C`로 종료한다. 계약 확인용 Swagger는 `http://127.0.0.1:8000/docs`, OpenAPI JSON은 `http://127.0.0.1:8000/openapi.json`에서 확인한다. 인증 없는 내부 API 요청이 401을 반환하면 HTTP 프로세스가 응답하며 내부 실행 경로가 인증으로 보호된다는 뜻이다. Compose·프록시는 Swagger와 내부 API 경로를 외부에 공개하지 않는다.
@@ -88,30 +88,28 @@ Python은 자동 재시도하지 않고 조사 작업·점수·보고서를 로�
 
 검증 스크립트는 합성 원문 계좌 `123456789012`와 marker를 포함한 잘못된 요청을 보내고 응답을 검사한다. 로그 파일을 지정하면 토큰·원문 계좌·요청 marker·`Traceback`도 검색한다.
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify_a3_o1.ps1 `
-  -AgentBaseUrl 'http://127.0.0.1:8000' `
-  -LogPath '.tmp/o1-agent.log;.tmp/o1-be.log;.tmp/o1-proxy.log'
+```bash
+./scripts/verify_a3_o1.sh \
+  --agent-base-url 'http://127.0.0.1:8000' \
+  --log-path '.tmp/o1-agent.log;.tmp/o1-be.log;.tmp/o1-proxy.log'
 ```
 
 Compose 환경에서는 서비스 로그를 먼저 저장한다.
 
-```powershell
-docker compose logs --no-color corebank-fds-agent corebank-server 2>&1 |
-  Set-Content -Encoding UTF8 .tmp/o1-compose.log
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify_a3_o1.ps1 `
-  -LogPath '.tmp/o1-compose.log'
+```bash
+docker compose logs --no-color corebank-fds-agent corebank-server >.tmp/o1-compose.log 2>&1
+./scripts/verify_a3_o1.sh --log-path '.tmp/o1-compose.log'
 ```
 
-Nginx 등 리버스 프록시의 access/error 로그도 `-LogPath`로 전달한다. 토큰, 원문 계좌번호, 요청 전체 본문, 보고서 자유 텍스트와 내부 스택 추적이 발견되면 실패다. 로그 파일을 전달하지 않으면 검사는 `SKIPPED`다.
+Nginx 등 리버스 프록시의 access/error 로그도 `--log-path`로 전달한다. 토큰, 원문 계좌번호, 요청 전체 본문, 보고서 자유 텍스트와 내부 스택 추적이 발견되면 실패다. 로그 파일을 전달하지 않으면 검사는 `SKIPPED`다.
 
 ## 8. 내부 네트워크 노출 검증
 
 BE와 Agent는 Compose 사설 브리지에서 서비스 이름으로 통신하고 직접 포트를 호스트에 공개하지 않는다. 외부 프록시는 `/internal/fds/**`와 `/api/v1/internal/fds/**`를 라우팅하지 않아야 한다.
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify_a3_o1.ps1 `
-  -ExternalBaseUrl 'https://<발표-호스트>'
+```bash
+./scripts/verify_a3_o1.sh \
+  --external-base-url 'https://<발표-호스트>'
 ```
 
 외부 주소에서 내부 경로가 401을 반환하면 경로가 외부에 도달한 것이므로 실패다. 403 또는 404처럼 프록시가 차단해야 통과한다. 외부 주소를 주지 않으면 `SKIPPED`다.
@@ -135,15 +133,15 @@ B1·B2 통합에서는 고정 목 사건으로 행동 입력·성공 이체 연�
 
 잠금 파일은 Docker와 동일한 Linux/Python 3.11 기반 이미지에서 `pip-tools==7.5.2`의 `pip-compile --strip-extras --generate-hashes`로 갱신한다. 정확한 명령은 README에 기록되어 있다.
 
-```powershell
+```bash
 docker build -t corebank-fds-agent:local .
 
-docker run --detach --rm --name corebank-fds-agent-local `
-  --publish '127.0.0.1:18080:8000' `
-  --env 'FDS_SCORE_SERVICE_TOKEN=O1-SYNTHETIC-SCORE' `
-  --env 'FDS_INVESTIGATION_SERVICE_TOKEN=O1-SYNTHETIC-INVESTIGATION' `
-  --env 'FDS_AGENT_SERVICE_TOKEN=O1-SYNTHETIC-AGENT' `
-  --env 'FDS_BE_INTERNAL_BASE_URL=http://synthetic-be.invalid' `
+docker run --detach --rm --name corebank-fds-agent-local \
+  --publish '127.0.0.1:18080:8000' \
+  --env 'FDS_SCORE_SERVICE_TOKEN=O1-SYNTHETIC-SCORE' \
+  --env 'FDS_INVESTIGATION_SERVICE_TOKEN=O1-SYNTHETIC-INVESTIGATION' \
+  --env 'FDS_AGENT_SERVICE_TOKEN=O1-SYNTHETIC-AGENT' \
+  --env 'FDS_BE_INTERNAL_BASE_URL=http://synthetic-be.invalid' \
   corebank-fds-agent:local
 
 docker rm --force corebank-fds-agent-local
@@ -153,8 +151,8 @@ docker rm --force corebank-fds-agent-local
 
 모델·피처 해시와 이미지 실행 조건은 자동 스크립트로 확인한다.
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify_docker_image.ps1
+```bash
+./scripts/verify_docker_image.sh
 ```
 
 스크립트는 Python 3.11, 비 root 실행, `pip check`, XGBoost import, Uvicorn 기동, 인증 없는 요청 401, 세 토큰의 교차 사용 거부, 저장 모델의 고정 점수, 설정과 산출물 SHA-256, Swagger 요청·성공·오류 계약, 파일 허용 목록과 `docker history`의 합성 비밀값 부재를 확인한다. 지정한 컨테이너 이름이 실행 중이거나 중지된 상태로 이미 존재하면 빌드 전에 실패하고 해당 컨테이너를 보존한다. 정상 검증 후에는 스크립트가 생성한 ID와 일치하는 전용 컨테이너만 삭제하고 `corebank-fds-agent:local` 이미지는 남긴다.

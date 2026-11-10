@@ -6,11 +6,11 @@
 
 ## 설치·기동
 
-저장소 루트의 PowerShell에서 아래 명령을 실행한다. `FDS_SCORE_SERVICE_TOKEN`에는 Git에 저장하지 않은 별도의 긴 비밀값을 설정한다. 기존 Agent→BE 토큰과 재사용하지 않는다.
+저장소 루트의 Git Bash에서 아래 명령을 실행한다. `FDS_SCORE_SERVICE_TOKEN`에는 Git에 저장하지 않은 별도의 긴 비밀값을 설정한다. 기존 Agent→BE 토큰과 재사용하지 않는다.
 
-```powershell
+```bash
 .venv/Scripts/python.exe -m pip install -r requirements-api.txt
-$env:FDS_SCORE_SERVICE_TOKEN = '<비공개 서비스 토큰>'
+export FDS_SCORE_SERVICE_TOKEN='<비공개 서비스 토큰>'
 .venv/Scripts/python.exe -m uvicorn fds_agent.api:app --host 127.0.0.1 --port 8000
 ```
 
@@ -18,17 +18,18 @@ $env:FDS_SCORE_SERVICE_TOKEN = '<비공개 서비스 토큰>'
 
 ## 요청
 
-```powershell
-$headers = @{ Authorization = "Bearer $env:FDS_SCORE_SERVICE_TOKEN" }
-$body = '{"transferHoldId":123,"flowId":"3f1c2b7e-8a4d-4f0e-9c1a-2b6d5e7f8a90","featureVersion":"p6-behavior-v1","features":{"backCount":1,"amountRevisionCount":2,"confirmActiveSeconds":71,"recipientConfirmSeconds":15,"totalFlowSeconds":100}}'
-Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/internal/fds/behavior-score/predict -Headers $headers -ContentType 'application/json' -Body $body
+```bash
+curl --request POST 'http://127.0.0.1:8000/internal/fds/behavior-score/predict' \
+  --header "Authorization: Bearer $FDS_SCORE_SERVICE_TOKEN" \
+  --header 'Content-Type: application/json' \
+  --data '{"transferHoldId":123,"flowId":"3f1c2b7e-8a4d-4f0e-9c1a-2b6d5e7f8a90","featureVersion":"p6-behavior-v1","features":{"backCount":1,"amountRevisionCount":2,"confirmActiveSeconds":71,"recipientConfirmSeconds":15,"totalFlowSeconds":100}}'
 ```
 
 성공 응답은 `code=0000`과 `data.transferHoldId`, `flowId`, `behaviorRiskScore`, `modelVersion`, `featureVersion`을 포함한다. 오류는 `code`, `message`, `data=null`을 반환한다. 입력 오류 400, 인증 401, 피처 버전 불일치 409, 모델 미가용 503, Python 추론 3초 초과 504, 기타 추론 실패 500을 구분한다. BE 호출 제한은 연결 1초·전체 5초이며 BE에서 별도로 구현한다. 시간 초과 시 Python에서 진행 중인 순수 추론 스레드는 완료될 수 있으나 요청은 504로 끝나고 사건 상태를 변경하지 않는다.
 
 ## 검증
 
-```powershell
+```bash
 .venv/Scripts/python.exe -m unittest discover -s tests -p test_api.py -v
 .venv/Scripts/python.exe -m unittest discover -s tests -v
 ```
@@ -37,6 +38,6 @@ API 테스트는 정상·결측·입력 오류·버전 불일치·모델 부재�
 
 Docker 런타임은 CPU 전용 `xgboost-cpu==3.2.0`과 직접·전이 의존성을 해시 포함 `requirements-runtime.lock`으로 설치한다. `requirements-model.txt`는 로컬 학습 재현용이다. 이미지 검증은 다음 명령으로 `pip check`, 모델 로딩, 기록된 고정 점수와 OpenAPI 스키마까지 확인한다.
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify_docker_image.ps1
+```bash
+./scripts/verify_docker_image.sh
 ```
