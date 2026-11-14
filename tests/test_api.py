@@ -135,6 +135,12 @@ class ApiTests(unittest.TestCase):
                          {"transferHoldId", "flowId", "featureVersion", "features"})
         self.assertEqual(score_request["properties"]["features"]["properties"]
                          ["backCount"]["maximum"], 100)
+        investigation_request = paths["/internal/fds/investigations/run"]["post"]
+        investigation_request = investigation_request["requestBody"]["content"]
+        investigation_request = investigation_request["application/json"]["schema"]
+        self.assertIn("attemptNo", investigation_request["required"])
+        self.assertEqual(investigation_request["properties"]["attemptNo"]["minimum"], 1)
+        self.assertEqual(investigation_request["properties"]["attemptNo"]["maximum"], 3)
         docs = self.client.get("/docs")
         self.assertEqual(docs.status_code, 200)
         self.assertIn("swagger-ui", docs.text.lower())

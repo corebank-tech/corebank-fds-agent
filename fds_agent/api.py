@@ -189,7 +189,7 @@ def create_app(
         INVESTIGATION_PATH,
         response_model=InvestigationResponse,
         responses=_error_responses((400, 401, 500, 502, 503, 504)),
-        openapi_extra=_request_body(AgentInput, "A3 조사 실행 계약 제안 요청"),
+        openapi_extra=_request_body(AgentInput, "A3 조사 실행 요청"),
     )
     async def investigate(request: Request) -> JSONResponse:
         supplied = request.headers.get("Authorization", "")

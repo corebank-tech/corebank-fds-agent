@@ -24,6 +24,7 @@ class AgentInput(BaseModel):
 
     investigationId: StrictStr = Field(min_length=1, max_length=100, pattern=r"^[A-Za-z0-9_-]+$")
     transferHoldId: StrictInt = Field(ge=1, le=2**63 - 1)
+    attemptNo: StrictInt = Field(ge=1, le=3)
     policyCode: Literal["A", "B"]
     policyEvidence: "PolicyEvidence"
     behaviorSummary: "BehaviorSummary"
@@ -120,6 +121,7 @@ class Report(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     transferHoldId: StrictInt = Field(ge=1, le=2**63 - 1)
+    attemptNo: StrictInt = Field(ge=1, le=3)
     status: Literal["COMPLETED"]
     secondaryFindings: list[Finding] = Field(max_length=4)
     missingInformation: list[StrictStr] = Field(max_length=5)
@@ -174,9 +176,11 @@ def _report_size(report: Report) -> int:
     ).encode("utf-8"))
 
 
-def validate_report(report: Report, history: HistoryData) -> None:
+def validate_report(report: Report, history: HistoryData, job: AgentInput) -> None:
     if report.transferHoldId != history.transferHoldId:
         raise ReportFailure("Report hold ID does not match history")
+    if report.transferHoldId != job.transferHoldId or report.attemptNo != job.attemptNo:
+        raise ReportFailure("Report execution identity does not match the job")
     # 근거 ID는 이번 조사에서 실제 조회된 이체로만 제한한다.
     allowed = {item.refId for item in history.items}
     if any(ref_id not in allowed for finding in report.secondaryFindings
@@ -208,7 +212,8 @@ class ServerTools:
         self.timeout_seconds = timeout_seconds
         self.calls = 0
 
-    async def _call(self, method: str, path: str, *, body: dict[str, Any] | None = None,
+    async def _call(self, method: str, path: str, *, params: dict[str, Any] | None = None,
+                    body: dict[str, Any] | None = None,
                     idempotency_key: str | None = None) -> dict[str, Any]:
         # 한 조사에서 조회와 보고서 제출을 합쳐 내부 호출을 세 번으로 제한한다.
         if self.calls >= 3:
@@ -220,7 +225,8 @@ class ServerTools:
         try:
             response = await asyncio.wait_for(
                 self.client.request(method, self.base_url + path,
-                                    headers=headers, json=body, timeout=self.timeout_seconds),
+                                    headers=headers, params=params, json=body,
+                                    timeout=self.timeout_seconds),
                 timeout=self.timeout_seconds
             )
             response.raise_for_status()
@@ -237,8 +243,9 @@ class ServerTools:
             raise ToolResponseFailure("Internal BE response envelope is invalid")
         return envelope["data"]
 
-    async def history(self, hold_id: int) -> HistoryData:
-        data = await self._call("GET", f"/api/v1/internal/fds/holds/{hold_id}/history")
+    async def history(self, hold_id: int, attempt_no: int) -> HistoryData:
+        data = await self._call("GET", f"/api/v1/internal/fds/holds/{hold_id}/history",
+                                params={"attemptNo": attempt_no})
         try:
             value = HistoryData.model_validate(data)
             if value.transferHoldId != hold_id:
@@ -247,8 +254,11 @@ class ServerTools:
         except ValueError as exc:
             raise ToolResponseFailure("History response is invalid") from exc
 
-    async def recipient(self, hold_id: int) -> RecipientData:
-        data = await self._call("GET", f"/api/v1/internal/fds/holds/{hold_id}/recipient-context")
+    async def recipient(self, hold_id: int, attempt_no: int) -> RecipientData:
+        data = await self._call(
+            "GET", f"/api/v1/internal/fds/holds/{hold_id}/recipient-context",
+            params={"attemptNo": attempt_no},
+        )
         try:
             value = RecipientData.model_validate(data)
             if value.transferHoldId != hold_id:
@@ -258,6 +268,8 @@ class ServerTools:
             raise ToolResponseFailure("Recipient response is invalid") from exc
 
     async def submit(self, job: AgentInput, report: Report) -> None:
+        if report.transferHoldId != job.transferHoldId or report.attemptNo != job.attemptNo:
+            raise ReportFailure("Report execution identity does not match the job")
         body = report.model_dump()
         if _report_size(report) > 16 * 1024:
             raise ReportFailure("Report exceeds size limit")
@@ -279,7 +291,8 @@ def build_graph(tools: ServerTools):
         return state
 
     async def get_transfer_history(state: InvestigationState) -> InvestigationState:
-        return {"history": await tools.history(state["job"].transferHoldId)}
+        job = state["job"]
+        return {"history": await tools.history(job.transferHoldId, job.attemptNo)}
 
     async def assess_information_gap(state: InvestigationState) -> InvestigationState:
         history = state["history"]
@@ -291,7 +304,8 @@ def build_graph(tools: ServerTools):
         return "get_recipient_context" if state["need_recipient"] else "synthesize_findings"
 
     async def get_recipient_context(state: InvestigationState) -> InvestigationState:
-        return {"recipient": await tools.recipient(state["job"].transferHoldId)}
+        job = state["job"]
+        return {"recipient": await tools.recipient(job.transferHoldId, job.attemptNo)}
 
     async def synthesize_findings(state: InvestigationState) -> InvestigationState:
         job, history = state["job"], state["history"]
@@ -337,14 +351,15 @@ def build_graph(tools: ServerTools):
         questions = ["이번 송금의 목적과 수취인과의 관계를 확인해 주세요."]
         summary = ("보류 거래의 이력을 조회해 추가 맥락을 확인했습니다."
                    if findings else "보류 거래의 이력을 조회했으나 별도의 추가 발견은 확인되지 않았습니다.")
-        return {"report": Report(transferHoldId=job.transferHoldId, status="COMPLETED",
+        return {"report": Report(transferHoldId=job.transferHoldId,
+            attemptNo=job.attemptNo, status="COMPLETED",
             secondaryFindings=findings, missingInformation=missing,
             recommendedAction="MANUAL_CUSTOMER_CONFIRMATION",
             suggestedQuestions=questions, summary=summary)}
 
     async def validate_json_schema(state: InvestigationState) -> InvestigationState:
         report = state["report"]
-        validate_report(report, state["history"])
+        validate_report(report, state["history"], state["job"])
         return state
 
     async def submit_report(state: InvestigationState) -> InvestigationState:

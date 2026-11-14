@@ -10,7 +10,7 @@ from pydantic import ValidationError
 
 from fds_agent.api import INVESTIGATION_PATH, PATH, create_app
 from fds_agent.investigation import (
-    Finding, HistoryData, Report, ReportFailure, ServerTools,
+    AgentInput, Finding, HistoryData, Report, ReportFailure, ServerTools,
     ToolBudgetFailure, ToolConnectionFailure, ToolHttpFailure,
     ToolResponseFailure, ToolTimeoutFailure, validate_report,
 )
@@ -20,7 +20,8 @@ INCOMING = "investigation-test-token"
 OUTGOING = "agent-tool-test-token"
 SCORE = "score-test-token"
 JOB = {
-    "investigationId": "inv-123", "transferHoldId": 123, "policyCode": "A",
+    "investigationId": "inv-123", "transferHoldId": 123, "attemptNo": 1,
+    "policyCode": "A",
     "policyEvidence": {"count10m": 3, "amount10m": 1500000},
     "behaviorSummary": {"backCount": 1, "amountRevisionCount": 2,
         "confirmActiveSeconds": 71, "behaviorScoreStatus": "AVAILABLE",
@@ -59,12 +60,14 @@ class MockBackend:
         self.report_status = report_status
         self.ack_id, self.ack_status = ack_id, ack_status
         self.paths = []
+        self.queries = []
         self.idempotency_keys = []
         self.report = None
         self.expected_tool_timeout = 5.0
 
     async def __call__(self, request):
         self.paths.append(request.url.path)
+        self.queries.append(dict(request.url.params))
         assert request.headers["Authorization"] == f"Bearer {OUTGOING}"
         assert request.extensions["timeout"]["read"] == self.expected_tool_timeout
         if self.slow or (self.report_slow and request.url.path.endswith("/report")):
@@ -150,6 +153,7 @@ class InvestigationApiTests(unittest.TestCase):
     def report(**changes):
         values = {
             "transferHoldId": 123,
+            "attemptNo": 1,
             "status": "COMPLETED",
             "secondaryFindings": [],
             "missingInformation": [],
@@ -180,6 +184,7 @@ class InvestigationApiTests(unittest.TestCase):
         response = self.post(client(backend))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(backend.paths), 3)
+        self.assertEqual(backend.queries[:2], [{"attemptNo": "1"}, {"attemptNo": "1"}])
         self.assertTrue(backend.paths[1].endswith("recipient-context"))
         findings = backend.report["secondaryFindings"]
         self.assertEqual(findings[0]["code"], "REGULAR_SPLIT_AMOUNTS")
@@ -189,6 +194,18 @@ class InvestigationApiTests(unittest.TestCase):
         self.assertTrue(any("집계만 조회" in item for item in backend.report["missingInformation"]))
         self.assertLessEqual(len(json.dumps(backend.report, ensure_ascii=False).encode()), 16384)
         self.assertNotIn("policyEvidence", backend.report)
+        self.assertEqual(backend.report["attemptNo"], 1)
+
+    def test_attempt_number_is_forwarded_for_all_valid_attempts(self):
+        for attempt_no in (1, 2, 3):
+            with self.subTest(attempt_no=attempt_no):
+                backend = MockBackend(two=True)
+                response = self.post(client(backend), {**JOB, "attemptNo": attempt_no})
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(backend.queries[:2], [
+                    {"attemptNo": str(attempt_no)}, {"attemptNo": str(attempt_no)}
+                ])
+                self.assertEqual(backend.report["attemptNo"], attempt_no)
 
     def test_nonconsecutive_equal_amounts_are_not_reported_as_regular_split(self):
         backend = MockBackend(nonconsecutive_repeat=True)
@@ -211,6 +228,12 @@ class InvestigationApiTests(unittest.TestCase):
         self.assertEqual(self.post(app, token=SCORE).status_code, 401)
         self.assertEqual(app.post(INVESTIGATION_PATH, json=JOB).status_code, 401)
         self.assertEqual(self.post(app, {**JOB, "transferHoldId": 0}).status_code, 400)
+        invalid_attempts = (None, 0, -1, 4, "1", 1.5, True)
+        for attempt_no in invalid_attempts:
+            body = {**JOB, "attemptNo": attempt_no}
+            if attempt_no is None:
+                body.pop("attemptNo")
+            self.assertEqual(self.post(app, body).status_code, 400)
         self.assertEqual(self.post(app, {**JOB, "transferSummary":
             {"amount": 500000, "recipientAccountMasked": "123456789"}}).status_code, 400)
         self.assertEqual(self.post(app, {**JOB, "transferSummary":
@@ -315,16 +338,28 @@ class InvestigationApiTests(unittest.TestCase):
         self.assertEqual(second.status_code, 200)
         self.assertEqual(backend.idempotency_keys, ["inv-123", "inv-123"])
 
+    def test_report_attempt_mismatch_is_rejected_before_submission(self):
+        async def exercise() -> None:
+            backend = MockBackend()
+            async with httpx.AsyncClient(transport=httpx.MockTransport(backend)) as http:
+                tools = ServerTools("http://be.test", OUTGOING, http)
+                job = AgentInput.model_validate(JOB)
+                with self.assertRaises(ReportFailure):
+                    await tools.submit(job, self.report(attemptNo=2))
+            self.assertEqual(backend.paths, [])
+
+        asyncio.run(exercise())
+
     def test_internal_call_budget_rejects_a_fourth_call(self):
         async def exercise() -> None:
             backend = MockBackend()
             async with httpx.AsyncClient(transport=httpx.MockTransport(backend)) as http:
                 tools = ServerTools("http://be.test", OUTGOING, http)
-                await tools.history(123)
-                await tools.history(123)
-                await tools.history(123)
+                await tools.history(123, 1)
+                await tools.history(123, 1)
+                await tools.history(123, 1)
                 with self.assertRaises(ToolBudgetFailure):
-                    await tools.history(123)
+                    await tools.history(123, 1)
             self.assertEqual(len(backend.paths), 3)
 
         asyncio.run(exercise())
@@ -336,7 +371,7 @@ class InvestigationApiTests(unittest.TestCase):
                 tools = ServerTools("http://be.test", OUTGOING, http,
                                     timeout_seconds=timeout)
                 with self.assertRaises(expected):
-                    await tools.history(123)
+                    await tools.history(123, 1)
 
         cases = (
             (MockBackend(slow=True), ToolTimeoutFailure, 0.01),
@@ -419,15 +454,18 @@ class InvestigationApiTests(unittest.TestCase):
                 "recipientAccountMasked": "***-**-1234"}]})
         known = Finding(code="REGULAR_SPLIT_AMOUNTS", description="반복",
             evidenceTransferIds=[101], confidence="OBSERVED")
-        validate_report(self.report(secondaryFindings=[known]), history)
+        job = AgentInput.model_validate(JOB)
+        validate_report(self.report(secondaryFindings=[known]), history, job)
         with self.assertRaises(ReportFailure):
-            validate_report(self.report(transferHoldId=999), history)
+            validate_report(self.report(transferHoldId=999), history, job)
+        with self.assertRaises(ReportFailure):
+            validate_report(self.report(attemptNo=2), history, job)
         unknown = known.model_copy(update={"evidenceTransferIds": [999]})
         with self.assertRaises(ReportFailure):
-            validate_report(self.report(secondaryFindings=[unknown]), history)
+            validate_report(self.report(secondaryFindings=[unknown]), history, job)
         oversized = self.report().model_copy(update={"summary": "가" * 6000})
         with self.assertRaises(ReportFailure):
-            validate_report(oversized, history)
+            validate_report(oversized, history, job)
 
     def test_attempt_timeout(self):
         backend = MockBackend(slow=True)
