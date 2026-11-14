@@ -23,6 +23,7 @@ from fds_agent.synthetic import (
 
 CONFIG = PACKAGE_DIR / "synthetic_config.json"
 FIXTURES = PACKAGE_DIR / "fixtures"
+POLICY_FIXTURES = FIXTURES / "policy"
 SCHEMA = json.loads((PACKAGE_DIR / "feature_schema.json").read_text(encoding="utf-8"))
 
 
@@ -60,7 +61,7 @@ class SyntheticDataTest(unittest.TestCase):
         self.assertEqual(self.manifest["behaviorLabelCounts"], {"0": 160, "1": 140})
         self.assertEqual(
             self.manifest["policyDecisionCounts"],
-            {"CONTINUE": 200, "HOLD(A)": 60, "HOLD(B)": 40},
+            {"CONTINUE": 240, "HOLD(A)": 20, "HOLD(B)": 40},
         )
         for filename, expected_hash in self.manifest["outputSha256"].items():
             self.assertEqual(digest(self.first / filename), expected_hash)
@@ -164,7 +165,7 @@ class SyntheticDataTest(unittest.TestCase):
             ("normal_current_with_prior_hesitation", 0, "HOLD(A)"),
             ("normal_familiar_split_transfer", 0, "HOLD(B)"),
             ("normal_missing_active_seconds", 0, "CONTINUE"),
-            ("scripted_missing_active_seconds", 1, "HOLD(A)"),
+            ("scripted_missing_active_seconds", 1, "CONTINUE"),
         ):
             for case in by_prototype[name]:
                 self.assertEqual(case["behaviorModelLabel"]["value"], expected_label)
@@ -185,7 +186,7 @@ class SyntheticDataTest(unittest.TestCase):
                 self.assertNotIn("confirmActiveSeconds", case["rawBehavior"]["finalBatch"])
         self.assertTrue(
             all(
-                case["expectedPolicy"]["hesitationWarning"]
+                not case["expectedPolicy"]["hesitationWarning"]
                 and case["behaviorModelLabel"]["value"] == 0
                 for case in by_prototype["legitimate_amount_correction"]
             )
@@ -206,7 +207,7 @@ class SyntheticDataTest(unittest.TestCase):
         self.assertEqual(visible_seconds([0, 0]), 0)
         with self.assertRaises(ValueError):
             visible_seconds([-1])
-        for intervals, warning in (([29_999, 30_000], False), ([30_000, 30_000], True)):
+        for intervals, warning in (([29_999, 30_000], False), ([30_000, 30_000], False)):
             features = {
                 "backCount": 1, "amountRevisionCount": 0,
                 "confirmActiveSeconds": visible_seconds(intervals),
@@ -216,6 +217,7 @@ class SyntheticDataTest(unittest.TestCase):
                 expected_policy(features, policy_input("single", {}))["hesitationWarning"],
                 warning,
             )
+
         expected_columns = [
             "sampleId", "flowId", "scenarioPrototype", "scenarioCategory", "syntheticSeed",
             "featureVersion", "behaviorLabel", "labelReason", *SCHEMA["modelInputOrder"],
@@ -254,6 +256,20 @@ class SyntheticDataTest(unittest.TestCase):
         familiar = frame["scenarioPrototype"] == "normal_familiar_split_transfer"
         self.assertTrue((back[familiar] == 0).all())
         self.assertFalse(back[familiar].isna().any())
+
+    def test_back_count_policy_boundary(self):
+        fixture = json.loads(
+            (POLICY_FIXTURES / "hesitation_back_count_boundaries.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(len(fixture["cases"]), 4)
+        for case in fixture["cases"]:
+            with self.subTest(case=case["id"]):
+                features = dict(case["features"])
+                features.update({"recipientConfirmSeconds": 10, "totalFlowSeconds": 80})
+                self.assertEqual(
+                    expected_policy(features, policy_input("single", {}))["hesitationWarning"],
+                    case["hesitationWarning"],
+                )
 
 
 if __name__ == "__main__":

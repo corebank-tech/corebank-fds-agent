@@ -42,7 +42,7 @@ class TrainingTest(unittest.TestCase):
             cases = train.fixture_scores(model, schema["modelInputOrder"])
             self.assertEqual(cases, left["fixedFixtureInferenceAfterReload"])
             self.assertEqual([(case["behaviorLabel"], case["expectedPolicy"]) for case in cases],
-                             [(0, "CONTINUE"), (1, "HOLD(A)"), (0, "HOLD(B)")])
+                             [(0, "CONTINUE"), (1, "CONTINUE"), (0, "HOLD(B)")])
 
 
 if __name__ == "__main__":

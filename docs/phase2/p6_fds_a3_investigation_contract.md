@@ -15,10 +15,10 @@
 요청 예시:
 
 ```json
-{"investigationId":"inv-123","transferHoldId":123,"attemptNo":1,"policyCode":"A","policyEvidence":{"count10m":3,"amount10m":1500000},"behaviorSummary":{"backCount":1,"amountRevisionCount":2,"confirmActiveSeconds":71,"behaviorScoreStatus":"AVAILABLE","behaviorRiskScore":0.81,"modelVersion":"p6-scale-50k-expanded-v1","featureVersion":"p6-behavior-v1"},"transferSummary":{"amount":500000,"recipientAccountMasked":"***-**-1234"}}
+{"investigationId":"inv-123","transferHoldId":123,"attemptNo":1,"policyCode":"A","policyEvidence":{"count10m":3,"amount10m":1500000},"behaviorSummary":{"backCount":2,"amountRevisionCount":2,"confirmActiveSeconds":71,"behaviorScoreStatus":"AVAILABLE","behaviorRiskScore":0.81,"modelVersion":"p6-scale-50k-expanded-v1","featureVersion":"p6-behavior-v1"},"transferSummary":{"amount":500000,"recipientAccountMasked":"***-**-1234"}}
 ```
 
-`PENDING`·`UNAVAILABLE`이면 점수·두 버전은 모두 `null`로 보낸다. Python은 입력에 저장된 `AVAILABLE` 점수만 참고하며 점수 API를 호출하지 않는다. 점수의 높낮이로 자동 보류·거절하지 않는다.
+`PENDING`·`UNAVAILABLE`이면 점수·두 버전은 모두 `null`로 보낸다. 조사 요청의 `behaviorSummary`는 `backCount`, `amountRevisionCount`, `confirmActiveSeconds`, `behaviorScoreStatus`, `behaviorRiskScore`, `modelVersion`, `featureVersion` 일곱 필드만 사용한다. Python은 `hesitationWarning`이나 정책 A/B를 계산하지 않고 BE가 확정한 `policyCode`와 `policyEvidence`를 입력 사실로 사용한다. 입력에 저장된 `AVAILABLE` 점수만 참고하며 점수 API를 호출하지 않는다. 점수의 높낮이로 자동 보류·거절하지 않는다.
 
 ## Python → BE 기존 정본 계약
 

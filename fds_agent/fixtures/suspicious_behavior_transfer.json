@@ -38,6 +38,6 @@
     "queryAt": "2026-11-03T13:00:00.100+09:00",
     "hasSucceededBeforeFirstInWindow": false
   },
-  "expectedPolicy": {"sinceInclusive": "2026-11-03T12:50:00.000+09:00", "endTimeUpperBound": null, "committedSuccessCount": 2, "currentRequestAdditions": 1, "count10m": 3, "amount10mWon": 1500000, "hesitationWarning": true, "hesitationInWindow": true, "newRecipientAtWindowStart": true, "A": true, "B": false, "decision": "HOLD(A)"},
+  "expectedPolicy": {"sinceInclusive": "2026-11-03T12:50:00.000+09:00", "endTimeUpperBound": null, "committedSuccessCount": 2, "currentRequestAdditions": 1, "count10m": 3, "amount10mWon": 1500000, "hesitationWarning": false, "hesitationInWindow": false, "newRecipientAtWindowStart": true, "A": false, "B": false, "decision": "CONTINUE"},
   "behaviorModelLabel": {"value": 1, "meaning": "scripted suspicious behavior", "reason": "Scenario script includes a return to input and two deliberate completed amount revisions after recipient verification. The label describes the authored behavior pattern, not a fraud probability or a universal two-of-three labeling formula."}
 }

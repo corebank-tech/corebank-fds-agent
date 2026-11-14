@@ -23,7 +23,7 @@
 | `recipientConfirmSeconds` | `RECIPIENT_CONFIRMED.occurredAt - TRANSFER_ENTER.occurredAt`을 정수 초로 내림 | 모두 10 |
 | `totalFlowSeconds` | `SUBMIT_REQUESTED.occurredAt - TRANSFER_ENTER.occurredAt`을 정수 초로 내림 | C01=40, C05=40, C11=50 |
 
-`occurredAt` 차이로 visible 체류를 재계산하지 않는다. 예를 들어 C11의 두 확인 화면 진입·이탈 사이 달력 시각은 5초와 7초지만, 실제로 보인 구간은 4.2초와 5.8초다. 59.999초와 60.000초는 각각 제출값 59초와 60초가 되는 계산 경계이며 별도 시나리오 원형이 아니다. 망설임은 `backCount >= 1`, `amountRevisionCount >= 2`, `confirmActiveSeconds >= 60` 가운데 **확인된 참이 둘 이상**일 때만 성립한다. 이 정책 규칙을 행동 모델 라벨의 자동 공식으로 사용하지 않는다.
+`occurredAt` 차이로 visible 체류를 재계산하지 않는다. 예를 들어 C11의 두 확인 화면 활성 구간은 4.2초와 5.8초이며 합계 10초다. 59.999초와 60.000초는 각각 제출값 59초와 60초가 되는 계산 경계이며 별도 시나리오 원형이 아니다. 망설임은 `backCount >= 2`, `amountRevisionCount >= 2`, `confirmActiveSeconds >= 60` 가운데 **확인된 참이 둘 이상**일 때만 성립한다. 이 정책 규칙을 행동 모델 라벨의 자동 공식으로 사용하지 않는다.
 
 ## 사건 본문과 수신 시각
 
@@ -36,7 +36,7 @@
 | 사건 | 현재 행동과 라벨 | 10분 집계와 정책 판정 |
 |---|---|---|
 | [C01 정상 단건](../../fds_agent/fixtures/normal_transfer.json) | 복귀·금액 수정이 없고 visible 체류 10초다. 현재 행동 라벨 0은 정상 단건이라는 작성 시나리오의 주석이다. | 커밋된 SUCCESS 0건에 현재 미실행 50만 원 요청을 **한 번** 더해 `1건/500,000원`. A와 B 모두 거짓이므로 `CONTINUE`. |
-| [C11 의심 행동 반복 송금](../../fds_agent/fixtures/suspicious_behavior_transfer.json) | 복귀 1회와 완료된 금액 수정 2회로 망설임 조건 두 개가 참이다. 라벨 1은 현재 흐름의 의도적인 재수정 패턴에 붙인 시나리오 주석이다. | 12:57의 SUCCESS 50만 원과 13:00:00.080에 커밋된 SUCCESS 50만 원, 현재 요청 50만 원을 합쳐 `3건/1,500,000원`. 신규 수취인·묶음 내 망설임이 성립해 `HOLD(A)`. |
+| [C11 의심 행동 반복 송금](../../fds_agent/fixtures/suspicious_behavior_transfer.json) | 복귀 1회와 완료된 금액 수정 2회 중 수정 신호만 참이다. 라벨 1은 작성된 행동 패턴에 대한 주석이며 정책 A 판정이 아니다. | `3건/1,500,000원`이지만 망설임 신호가 하나뿐이라 A와 B가 모두 성립하지 않아 `CONTINUE`. |
 | [C05 망설임 없는 반복 송금](../../fds_agent/fixtures/repeated_without_hesitation_transfer.json) | 현재 흐름은 복귀·금액 수정이 없고 visible 체류 10초다. 현재 행동 라벨은 **0**이다. | 12:55·12:57의 SUCCESS 각 100만 원과 현재 100만 원을 합쳐 `3건/3,000,000원`. A는 거짓이고 거래 이력만으로 B가 참이어서 `HOLD(B)`. |
 
 집계 시작은 세 사건 모두 현재 요청의 `requestedAt=13:00:00.000`에서 10분을 뺀 `12:50:00.000`이며 그 시각을 **포함**한다. 훅 C 조회 때 보이는 커밋된 성공 거래를 세므로 종료 시각 상한을 두지 않는다. C11의 13:00:00.080 성공 거래는 현재 요청의 `requestedAt`보다 늦지만 조회 시각 13:00:00.100에는 이미 커밋됐으므로 포함한다. 현재 요청은 아직 실행되지 않아 조회 결과에 없으며 마지막에 한 번만 가산한다. A가 성립하면 A를 우선하고, B는 행동 라벨·모델 점수 없이 독립적으로 성립할 수 있다. 따라서 C05의 `HOLD(B)`를 라벨 1로 바꾸지 않는다.
@@ -80,7 +80,11 @@
 | API 추론 입력 | `np.nan` | 유효한 흐름의 nullable 피처 `null`을 모델 입력 구성 시 `np.nan`으로 변환한다. 학습과 같은 피처 순서·버전을 확인한다. |
 | XGBoost | `missing=np.nan` | 학습과 추론 모두 동일하게 지정한다. |
 
-예시: `backCount=1`, `amountRevisionCount=2`, `confirmActiveSeconds=null`인 사건은 CSV에서 세 번째 피처 칸을 비워 둔다. pandas와 API 추론 입력에서는 그 칸만 `np.nan`이다. 확인된 참이 앞의 두 조건에 있으므로 서버의 `hesitationWarning`은 여전히 `true`다([정책 사례 C27](../reference/p6_fds_policy_cases.md#행동연결오류-사례)). `backCount=1`, `amountRevisionCount=1`, 체류값 미확인인 C28은 망설임 근거가 성립하지 않는다. 이 정책 계산에 모델의 결측값 처리나 점수를 사용하지 않는다.
+예시: `backCount=2`, `amountRevisionCount=2`, `confirmActiveSeconds=null`인 C27 사건은 CSV에서 세 번째 피처 칸을 비워 두며, 앞의 두 조건으로 서버의 `hesitationWarning=true`가 성립한다. `backCount=1`, `amountRevisionCount=2`, 체류값 미확인인 C28은 확인된 참이 하나뿐이므로 `hesitationWarning=false`다. pandas와 API 추론 입력에서는 두 사건 모두 결측 칸만 `np.nan`으로 처리한다. 이 정책 계산에 모델의 결측값 처리나 점수를 사용하지 않는다.
+
+### 모델 재학습 여부
+
+이번 변경은 Spring Boot 정책 A가 사용하는 파생 신호의 `backCount` 임계값만 1에서 2로 올린다. XGBoost 입력은 기존과 동일한 정수형 `backCount` 원값이며 합성 행동 라벨도 망설임 3개 중 2개 규칙으로 생성하지 않는다. 따라서 `backCount=1`인 기존 정상·의심 행동 시나리오는 유효한 모델 학습 사례로 유지하고 모델은 재학습하지 않는다. 피처 순서·자료형·허용 범위와 모델 파일은 바뀌지 않으며, 파생 정책 설명이 바뀐 `feature_schema.json`의 무결성 해시만 추론 설정에 갱신한다.
 
 ## 3. 구현 시 고정할 입력 경계
 

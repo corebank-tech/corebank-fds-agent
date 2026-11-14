@@ -1,0 +1,30 @@
+{
+  "contract": "BE deterministic hesitation policy boundary",
+  "featureVersion": "p6-behavior-v1",
+  "cases": [
+    {
+      "id": "one_back_with_two_revisions_and_missing_active",
+      "features": {"backCount": 1, "amountRevisionCount": 2, "confirmActiveSeconds": null},
+      "confirmedSignalCount": 1,
+      "hesitationWarning": false
+    },
+    {
+      "id": "two_backs_with_two_revisions_and_missing_active",
+      "features": {"backCount": 2, "amountRevisionCount": 2, "confirmActiveSeconds": null},
+      "confirmedSignalCount": 2,
+      "hesitationWarning": true
+    },
+    {
+      "id": "one_back_with_sixty_active_seconds",
+      "features": {"backCount": 1, "amountRevisionCount": 0, "confirmActiveSeconds": 60},
+      "confirmedSignalCount": 1,
+      "hesitationWarning": false
+    },
+    {
+      "id": "two_backs_with_sixty_active_seconds",
+      "features": {"backCount": 2, "amountRevisionCount": 0, "confirmActiveSeconds": 60},
+      "confirmedSignalCount": 2,
+      "hesitationWarning": true
+    }
+  ]
+}

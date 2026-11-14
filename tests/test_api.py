@@ -14,7 +14,7 @@ REQUEST = {
     "flowId": "3f1c2b7e-8a4d-4f0e-9c1a-2b6d5e7f8a90",
     "featureVersion": "p6-behavior-v1",
     "features": {
-        "backCount": 1,
+        "backCount": 2,
         "amountRevisionCount": 2,
         "confirmActiveSeconds": 71,
         "recipientConfirmSeconds": 15,
@@ -49,6 +49,8 @@ class ApiTests(unittest.TestCase):
         nullable = {**REQUEST, "features": {**REQUEST["features"],
                     "confirmActiveSeconds": None, "recipientConfirmSeconds": None}}
         self.assertEqual(self.client.post(PATH, headers=AUTH, json=nullable).status_code, 200)
+        one_return = {**REQUEST, "features": {**REQUEST["features"], "backCount": 1}}
+        self.assertEqual(self.client.post(PATH, headers=AUTH, json=one_return).status_code, 200)
 
     def test_authentication_precedes_input_validation(self):
         for headers in ({}, {"Authorization": "Bearer wrong"},

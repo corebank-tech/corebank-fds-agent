@@ -53,7 +53,7 @@
   "derivedPolicySignal": {
     "name": "hesitationWarning",
     "type": "boolean",
-    "calculation": "true only when at least two confirmed conditions hold: backCount >= 1, amountRevisionCount >= 2, confirmActiveSeconds >= 60. A missing condition is unknown, not true. Missing flow cannot establish hesitation."
+    "calculation": "true only when at least two confirmed conditions hold: backCount >= 2, amountRevisionCount >= 2, confirmActiveSeconds >= 60. A missing condition is unknown, not true. Missing flow cannot establish hesitation."
   },
   "modelOutput": {
     "name": "behaviorRiskScore",

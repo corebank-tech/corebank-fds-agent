@@ -4,6 +4,6 @@
   "featureSchemaPath": "feature_schema.json",
   "modelVersion": "p6-scale-50k-expanded-v1",
   "modelSha256": "c0e7d6b29b6ef6ca4f211b83851d1e9632b9347b5dd7b636400f0fe141c7fbfe",
-  "featureSchemaSha256": "ab7f4e85c35de026829d1c86a1f299e85800947145fe439e20bd313fc9894458",
+  "featureSchemaSha256": "6cf8a759a4da16d5e67797361724657f223ed42709c2377010056ad546719b20",
   "featureVersion": "p6-behavior-v1"
 }

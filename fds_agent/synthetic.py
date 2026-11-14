@@ -153,7 +153,7 @@ def expected_policy(features: dict[str, int | None], policy: dict[str, Any]) -> 
     amount = sum(item["amountWon"] for item in successes) + current["amountWon"]
     true_conditions = sum(
         (
-            features["backCount"] is not None and features["backCount"] >= 1,
+            features["backCount"] is not None and features["backCount"] >= 2,
             features["amountRevisionCount"] is not None and features["amountRevisionCount"] >= 2,
             features["confirmActiveSeconds"] is not None and features["confirmActiveSeconds"] >= 60,
         )

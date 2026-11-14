@@ -9,7 +9,7 @@
 1. `TransferHoldContext.requestedAt`을 기준으로 `since = requestedAt - 10분`을 계산한다. P4 `RecentTransferQuery.aggregateSucceeded(customerId, depositAccountNumber, since)`로 **같은 고객의 모든 출금계좌 → 같은 수취계좌**에서 **`requestedAt - 10분`부터 훅 C가 조회하는 순간까지 커밋된 SUCCESS 전부**를 센다. `transferred_at >= since`는 포함하고 **종료 시각 상한은 두지 않는다.** 훅 C가 고객 락을 쥔 때 보이는 앞선 요청의 커밋 결과에는 `requestedAt` 이후에 기표된 동시 요청도 들어간다. 현재 요청은 미기표라 조회에 없고 마지막에 정확히 한 번 더한다.
 2. 당행 즉시·예약·자동이체의 커밋된 SUCCESS만 센다. 실패·취소·거절·보류와 `invalidated_at`이 있는 정정 무효화 행은 제외한다. `count10m = 성공 건수 + 1`, `amount10m = 성공 금액 합계 + 현재 요청 금액`이다. 금액은 원 단위 정수다.
 3. 같은 반복 묶음의 **첫 성공 이체 이전**에 그 고객이 이 수취인에게 성공 이체한 적이 있는지 `hasSucceededBefore`로 판단한다. 이력이 없으면 `newRecipientAtWindowStart=true`다. 묶음 안 앞선 두 건을 기존 수취인의 근거로 삼지 않는다. 반복 묶음의 첫 이체 시각은 집계의 `firstTransferredAt`을 쓰고 그 시각 **미만**의 과거를 묻는다. 창 안 SUCCESS가 없으면 `requestedAt` 미만의 과거를 묻되, 이때 A의 3건 조건은 먼저 불성립한다. **#832 조회 비용 측정 결과에 따라 과거 이력에 기간 하한을 도입할지는 P4와 재합의한다.** 하한이 생기면 `newRecipientAtWindowStart`의 뜻과 아래 C07·C10·C18의 과거 이력 변형 사례를 다시 검증해야 한다. 지금 표는 전체 과거 이력 기준이다.
-4. 한 `flowId`의 `backCount >= 1`, `amountRevisionCount >= 2`, `confirmActiveSeconds >= 60` 중 **확인된 참이 2개 이상**이면 그 시도의 `hesitationWarning=true`다. `confirmActiveSeconds`는 화면이 보이는 활성 구간만 합산한다. #854 API에서 이 값은 선택 필드이므로 누락되면 해당 조건을 **미확인**으로 두고 참으로 추정하지 않는다. 다른 두 조건이 모두 확인된 참이면 망설임은 성립한다. 흐름 자체가 없거나 참으로 확인된 조건이 2개 미만이면 A의 망설임 근거로 쓰지 않는다. `hesitationInWindow`는 현재 시도 또는 같은 반복 묶음의 앞선 SUCCESS에 연결된 흐름 중 하나라도 망설임이 확인되면 true다. 과거 `refId`–`flowId` 연결은 P6이 저장·조회하며, 리스너 연결은 P4 `TransferSettled.flowId` 머지 뒤다.
+4. 한 `flowId`의 `backCount >= 2`, `amountRevisionCount >= 2`, `confirmActiveSeconds >= 60` 중 **확인된 참이 2개 이상**이면 그 시도의 `hesitationWarning=true`다. `confirmActiveSeconds`는 화면이 보이는 활성 구간만 합산한다. #854 API에서 이 값은 선택 필드이므로 누락되면 해당 조건을 **미확인**으로 두며 참으로 추정하지 않는다. 다른 두 조건이 모두 확인된 참이면 망설임은 성립한다. 흐름 자체가 없거나 참으로 확인된 조건이 2개 미만이면 A의 망설임 근거로 쓰지 않는다. `hesitationInWindow`는 현재 시도 또는 같은 반복 묶음의 앞선 SUCCESS에 연결된 흐름 중 하나라도 망설임이 확인되면 true다. 과거 `refId`–`flowId` 연결은 P6이 저장·조회하며, 리스너 연결은 P4 `TransferSettled.flowId` 머지 뒤다.
 5. `A = hesitationInWindow && newRecipientAtWindowStart && count10m >= 3 && amount10m >= 1_500_000`, `B = count10m >= 3 && amount10m >= 3_000_000`으로 계산한다. **A가 먼저** 성립하면 `HOLD(A)`, 그 외 B가 성립하면 `HOLD(B)`, 둘 다 아니면 `CONTINUE`다. HOLD는 `ON_APPROVAL`이며 실제 원장·잔액·한도 사용액은 보류 시점에 바뀌지 않는다.
 
 ### 1-1. #854 이벤트·피처 계약 대조
@@ -66,8 +66,8 @@ FE는 visible 구간의 `performance.now()` 밀리초 차이를 모두 합산한
 | C24 · 조회 오류 | C05 이력; 훅 C의 필수 행동 저장소 또는 거래 이력 DB 조회에서 예외 | 판정 완료 불가 | 이체 `ERROR`; `HELD`나 `CONTINUE`로 처리하지 않고 미기표 |
 | C25 · 성공 이벤트 재전달 | 같은 `refId`의 성공 이벤트가 두 번 전달됨 | P6 연결 행은 1개; B 거래 집계는 P4 SUCCESS 기준 | 결과 변화 없음; 중복 연결로 건수를 늘리지 않음 |
 | C26 · 스위치 off | FDS 전역 스위치 off | 정책 조회 자체가 없음 | 훅 C `proceed()`; FDS DB 조회 0회 |
-| C27 · 선택 체류값 누락 | C03 이력; 현재 `backCount=1`, `amountRevisionCount=2`, `confirmActiveSeconds` 없음 | 확인된 참 2개 → A 참; B 거짓 | `HOLD(A)`; 누락된 체류값을 0초나 60초로 꾸미지 않음 |
-| C28 · 선택 체류값 누락 | C03 이력; 현재 `backCount=1`, `amountRevisionCount=1`, `confirmActiveSeconds` 없음 | 확인된 참 1개 → A 거짓; B 거짓 | `CONTINUE`; 불명인 체류값을 참으로 추정하지 않음 |
+| C27 · 선택 체류값 누락 | C03 이력; 현재 `backCount=2`, `amountRevisionCount=2`, `confirmActiveSeconds` 없음 | 확인된 참 2개 → A 참; B 거짓 | `HOLD(A)`; 누락된 체류값을 0초나 60초로 꾸미지 않음 |
+| C28 · 선택 체류값 누락 | C03 이력; 현재 `backCount=1`, `amountRevisionCount=2`, `confirmActiveSeconds` 없음 | 확인된 참 1개 → A 거짓; B 거짓 | `CONTINUE`; 불명인 체류값을 참으로 추정하지 않음 |
 | C29 · 최종 체류값 재전송 | `SUBMIT_REQUESTED` 최종 배치에 `confirmActiveSeconds=65`를 제출한 뒤 같은 이벤트·같은 값 재전송 | 이미 확정한 체류값 유지 | 중복 저장 없이 성공; A 판정 입력 불변 |
 | C30 · 최종 체류값 충돌 | C29의 흐름에 `confirmActiveSeconds=66`을 다시 제출하거나 최종 배치에 빠진 값을 나중에 제출 | 이미 확정한 체류값 또는 미확인 상태 유지 | `FDS0301`; 배치 전체 거부, A 판정 입력 불변 |
 | C31 · 초 단위 경계 직전 | C03 이력; 현재 복귀 1회, 재수정 0회, visible 체류 59.999초 | 제출값 59초, 행동 조건 1개; A/B 거짓 | `CONTINUE` |

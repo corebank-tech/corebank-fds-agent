@@ -10,7 +10,7 @@ from pydantic import ValidationError
 
 from fds_agent.api import INVESTIGATION_PATH, PATH, create_app
 from fds_agent.investigation import (
-    AgentInput, Finding, HistoryData, Report, ReportFailure, ServerTools,
+    AgentInput, BehaviorSummary, Finding, HistoryData, Report, ReportFailure, ServerTools,
     ToolBudgetFailure, ToolConnectionFailure, ToolHttpFailure,
     ToolResponseFailure, ToolTimeoutFailure, validate_report,
 )
@@ -23,7 +23,7 @@ JOB = {
     "investigationId": "inv-123", "transferHoldId": 123, "attemptNo": 1,
     "policyCode": "A",
     "policyEvidence": {"count10m": 3, "amount10m": 1500000},
-    "behaviorSummary": {"backCount": 1, "amountRevisionCount": 2,
+    "behaviorSummary": {"backCount": 2, "amountRevisionCount": 2,
         "confirmActiveSeconds": 71, "behaviorScoreStatus": "AVAILABLE",
         "behaviorRiskScore": 0.81, "modelVersion": "test-model",
         "featureVersion": "p6-behavior-v1"},
@@ -146,6 +146,12 @@ def client(backend, *, timeout=60, tool_timeout=5.0):
 
 
 class InvestigationApiTests(unittest.TestCase):
+    def test_behavior_summary_matches_be_contract(self):
+        self.assertEqual(set(BehaviorSummary.model_fields), {
+            "backCount", "amountRevisionCount", "confirmActiveSeconds",
+            "behaviorScoreStatus", "behaviorRiskScore", "modelVersion", "featureVersion",
+        })
+
     def post(self, app, body=JOB, token=INCOMING):
         return app.post(INVESTIGATION_PATH, headers={"Authorization": f"Bearer {token}"}, json=body)
 
@@ -195,6 +201,17 @@ class InvestigationApiTests(unittest.TestCase):
         self.assertLessEqual(len(json.dumps(backend.report, ensure_ascii=False).encode()), 16384)
         self.assertNotIn("policyEvidence", backend.report)
         self.assertEqual(backend.report["attemptNo"], 1)
+
+    def test_agent_accepts_back_count_policy_boundaries(self):
+        for back_count in (1, 2):
+            with self.subTest(back_count=back_count):
+                backend = MockBackend()
+                body = {**JOB, "behaviorSummary": {
+                    **JOB["behaviorSummary"], "backCount": back_count,
+                }}
+                response = self.post(client(backend), body)
+                self.assertEqual(response.status_code, 200)
+                self.assertIsNotNone(backend.report)
 
     def test_attempt_number_is_forwarded_for_all_valid_attempts(self):
         for attempt_no in (1, 2, 3):

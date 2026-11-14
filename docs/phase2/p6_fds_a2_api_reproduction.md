@@ -22,7 +22,7 @@ export FDS_SCORE_SERVICE_TOKEN='<비공개 서비스 토큰>'
 curl --request POST 'http://127.0.0.1:8000/internal/fds/behavior-score/predict' \
   --header "Authorization: Bearer $FDS_SCORE_SERVICE_TOKEN" \
   --header 'Content-Type: application/json' \
-  --data '{"transferHoldId":123,"flowId":"3f1c2b7e-8a4d-4f0e-9c1a-2b6d5e7f8a90","featureVersion":"p6-behavior-v1","features":{"backCount":1,"amountRevisionCount":2,"confirmActiveSeconds":71,"recipientConfirmSeconds":15,"totalFlowSeconds":100}}'
+  --data '{"transferHoldId":123,"flowId":"3f1c2b7e-8a4d-4f0e-9c1a-2b6d5e7f8a90","featureVersion":"p6-behavior-v1","features":{"backCount":2,"amountRevisionCount":2,"confirmActiveSeconds":71,"recipientConfirmSeconds":15,"totalFlowSeconds":100}}'
 ```
 
 성공 응답은 `code=0000`과 `data.transferHoldId`, `flowId`, `behaviorRiskScore`, `modelVersion`, `featureVersion`을 포함한다. 오류는 `code`, `message`, `data=null`을 반환한다. 입력 오류 400, 인증 401, 피처 버전 불일치 409, 모델 미가용 503, Python 추론 3초 초과 504, 기타 추론 실패 500을 구분한다. BE 호출 제한은 연결 1초·전체 5초이며 BE에서 별도로 구현한다. 시간 초과 시 Python에서 진행 중인 순수 추론 스레드는 완료될 수 있으나 요청은 504로 끝나고 사건 상태를 변경하지 않는다.

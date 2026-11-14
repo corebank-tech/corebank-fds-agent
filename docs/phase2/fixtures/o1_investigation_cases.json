@@ -9,7 +9,7 @@
     "policyCode": "A",
     "policyEvidence": {"count10m": 3, "amount10m": 1500000},
     "behaviorSummary": {
-      "backCount": 1,
+      "backCount": 2,
       "amountRevisionCount": 2,
       "confirmActiveSeconds": 71,
       "behaviorScoreStatus": "AVAILABLE",
@@ -39,7 +39,7 @@
     },
     {
       "id": "score_unavailable",
-      "requestOverride": {"behaviorSummary": {"backCount": 1, "amountRevisionCount": 2, "confirmActiveSeconds": 71, "behaviorScoreStatus": "UNAVAILABLE", "behaviorRiskScore": null, "modelVersion": null, "featureVersion": null}},
+      "requestOverride": {"behaviorSummary": {"backCount": 2, "amountRevisionCount": 2, "confirmActiveSeconds": 71, "behaviorScoreStatus": "UNAVAILABLE", "behaviorRiskScore": null, "modelVersion": null, "featureVersion": null}},
       "expectedPaths": ["GET /api/v1/internal/fds/holds/123/history?attemptNo=1", "PUT /api/v1/internal/fds/investigations/o1-inv-001/report"],
       "expectedStatus": 200,
       "expectedCode": "0000"

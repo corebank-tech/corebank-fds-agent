@@ -26,7 +26,7 @@ result = scorer.predict({
     "flowId": "3f1c2b7e-8a4d-4f0e-9c1a-2b6d5e7f8a90",
     "featureVersion": "p6-behavior-v1",
     "features": {
-        "backCount": 1, "amountRevisionCount": 2,
+        "backCount": 2, "amountRevisionCount": 2,
         "confirmActiveSeconds": 71, "recipientConfirmSeconds": 15,
         "totalFlowSeconds": 100,
     },
