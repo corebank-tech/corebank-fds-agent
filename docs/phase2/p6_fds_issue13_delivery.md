@@ -99,8 +99,9 @@ docker image inspect "$AGENT_IMAGE:$RELEASE_SHA" --format '{{json .RepoDigests}}
 - `prod,qa-seed`로 기동해 기존 프로필을 유지했다. 이 값은 로컬 검증값이며 O1의 현재 값은 배포 직전 P5가 다시 확인한다.
 - QA seed의 실제 조사 작업이 `PENDING → RUNNING → COMPLETED`로 전이됐고, 거래 이력 6건, 수취인 snapshot 1건과 보고서 1건이 저장됐다.
 - 첫 통합에서 스케줄러 조건부 등록과 Tool 시각 오프셋 불일치를 발견해 BE 변경안에서 수정했다. 실패한 시도는 동일 `investigationId`와 증가한 `attemptNo`로 재시도됐고 세 번째 시도에서 완료됐다.
-- 점수·조사 토큰으로 BE Tool을 호출하면 401, Agent 토큰은 인증을 통과한 뒤 종료된 실행 세대 검사에서 404가 됐다.
-- BE와 Agent 로그에서 세 합성 토큰을 검색했으며 검출되지 않았다.
+- **보안 음성 검증 통과:** 점수·조사 토큰으로 BE Tool을 호출하면 의도대로 401이 반환돼 용도 외 토큰 사용이 차단됐다.
+- **정상 연동 통과:** 활성 `attemptNo`에서 Agent 토큰으로 Tool 조회와 보고서 callback이 성공했고 Python 조사 API가 200을 반환했다. 완료된 실행 세대를 같은 `attemptNo`로 다시 조회하면 의도대로 404가 반환돼 늦은 요청이 차단됐다.
+- **로그 보안 검증 통과:** BE와 Agent 로그에서 세 합성 토큰을 검색했으며 검출되지 않았다. 토큰 미검출이 정상 결과다.
 - QA seed에는 새 행동 점수 대상이 없어 BE 스케줄러가 Python 점수를 저장하는 실제 DB 흐름은 실행하지 못했다. Python 모델 점수 HTTP와 BE 점수 클라이언트 계약은 각각의 자동 테스트로 검증했으며, O1 스모크에서 실제 저장을 확인한다.
 - 검증용 BE와 Agent 컨테이너만 삭제했고 기존 MySQL·Redis는 유지했다.
 
