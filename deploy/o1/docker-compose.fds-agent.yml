@@ -1,0 +1,33 @@
+services:
+  corebank-server:
+    env_file:
+      - ${COREBANK_ENV_FILE:?confirm the private O1 env file path}
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:?preserve the currently deployed O1 profile}
+      APP_FDS_POLICY_ENABLED: "true"
+      APP_FDS_SCORE_ENABLED: "true"
+      APP_FDS_SCORE_BASE_URL: http://corebank-fds-agent:8000
+      APP_FDS_INVESTIGATION_ENABLED: "true"
+      APP_FDS_INVESTIGATION_BASE_URL: http://corebank-fds-agent:8000
+    depends_on:
+      corebank-fds-agent:
+        condition: service_healthy
+
+  corebank-fds-agent:
+    image: ${FDS_AGENT_IMAGE:?confirm the Registry repository}:${FDS_AGENT_TAG:?use the full verified Git SHA}
+    restart: unless-stopped
+    env_file:
+      - ${FDS_AGENT_ENV_FILE:?confirm the private O1 env file path}
+    environment:
+      FDS_BE_INTERNAL_BASE_URL: http://corebank-server:8080
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2).read()"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 20s
+    networks:
+      - corebank-net
+

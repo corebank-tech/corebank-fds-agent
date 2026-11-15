@@ -1,5 +1,7 @@
 # A3-4 O1 통합 계약·운영 준비
 
+> 이슈 #13의 실제 Compose 변경안, SHA 이미지 릴리즈, 측정·롤백 절차는 [통합·릴리즈 준비](p6_fds_issue13_delivery.md)와 [P5 릴리즈 체크리스트](p6_fds_p5_release_checklist.md)에 이어서 관리한다. Registry push와 O1 변경은 P5가 수행한다.
+
 ## 1. 상태와 정본 경계
 
 P6 정본은 `corebank-server/docs/phase2/p6_fds_ai_agent_spec.md`와 `p6_fds_integration_contract.md`다. 이 저장소의 `docs/reference/`는 작업용 복사본이다. 2026-11-10 확인 시 두 정본과 복사본의 SHA-256은 각각 일치했다.
@@ -114,18 +116,11 @@ BE와 Agent는 Compose 사설 브리지에서 서비스 이름으로 통신하�
 
 외부 주소에서 내부 경로가 401을 반환하면 경로가 외부에 도달한 것이므로 실패다. 403 또는 404처럼 프록시가 차단해야 통과한다. 외부 주소를 주지 않으면 `SKIPPED`다.
 
-## 9. B1·B2 및 B4 인계
+## 9. B4 연동 상태와 O1 인계
 
-B1·B2 통합에서는 고정 목 사건으로 행동 입력·성공 이체 연결과 Agent 조회 입력이 맞는지 확인한다. 실제 조사 작업 연동은 B4가 다음을 구현한 뒤 완료로 판정한다.
+B4의 조사 작업 저장, `attemptNo` 펜싱, 재시도, Tool snapshot, 보고서 멱등 저장과 `HELD` 유지 코드는 현재 BE에 구현돼 있다. 2026-11-15 로컬 Compose에서 `prod,qa-seed`로 실제 `PENDING → RUNNING → COMPLETED`, 두 Tool snapshot과 보고서 저장을 확인했다. 세부 증거와 미검증 범위는 [이슈 #13 전달 문서](p6_fds_issue13_delivery.md)에 기록한다.
 
-- `policyEvidence`를 포함한 BE 조사 입력 확장
-- 보류당 조사 작업 한 건의 내구성 저장과 중복 선점
-- 같은 `investigationId`를 사용한 즉시·1분·5분 재시도
-- 보고서 멱등 저장과 같은 키·다른 본문 충돌 처리
-- 응답 유실 후 저장 결과 재조회
-- 최종 실패의 `FAILED` 저장과 이체 `HELD` 유지
-
-실제 Compose·프록시·BE가 없는 로컬 실행은 Python API와 로컬 Uvicorn 로그까지만 검증한다. 그 결과를 실제 O1 배포 통과로 표시하지 않는다.
+O1 Registry push, 실제 Compose 반영, reverse proxy 차단, 자원 측정과 실제 롤백은 P5가 [릴리즈 체크리스트](p6_fds_p5_release_checklist.md)로 수행한다. 로컬 결과를 O1 배포 통과로 표시하지 않는다.
 
 ## 10. Python Agent 이미지 로컬 검증
 
