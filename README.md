@@ -167,6 +167,17 @@ docker rm --force corebank-fds-agent-local
 ./scripts/verify_docker_image.sh
 ```
 
+릴리즈 후보 이미지는 검증된 전체 Git SHA를 OCI revision과 image tag에 함께 고정한다.
+
+```bash
+RELEASE_SHA="$(git rev-parse HEAD)"
+docker build --build-arg "GIT_SHA=$RELEASE_SHA" -t "corebank-fds-agent:$RELEASE_SHA" .
+docker image inspect "corebank-fds-agent:$RELEASE_SHA" \
+  --format '{{index .Config.Labels "org.opencontainers.image.revision"}}'
+```
+
+세 토큰과 `FDS_BE_INTERNAL_BASE_URL`이 유효하면 내부 readiness endpoint `GET /health`가 200을 반환한다. 모델 또는 설정이 준비되지 않으면 503이다. Compose에서는 Agent의 8000번 포트를 호스트에 공개하지 않는다. 이슈 #13의 Compose·Registry·O1 절차는 [통합·릴리즈 준비 문서](docs/phase2/p6_fds_issue13_delivery.md)와 [P5 체크리스트](docs/phase2/p6_fds_p5_release_checklist.md)를 따른다.
+
 2026-11-10 검증 이미지 크기는 `804,037,854`바이트였다. 컨테이너 내부 `pip check`와 고정 C01 점수 `0.008967091329395771` 검증이 통과했다.
 
 이미지 안의 해시는 다음 명령으로 설정값과 직접 비교할 수 있다.

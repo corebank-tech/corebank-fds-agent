@@ -31,6 +31,7 @@ base_url="http://127.0.0.1:$host_port"
 created_container_id=""
 python_bin="${PYTHON_BIN:-./.venv/Scripts/python.exe}"
 [[ -x "$python_bin" ]] || python_bin="${PYTHON_BIN:-python}"
+git_sha="${GIT_SHA:-$(git rev-parse HEAD)}"
 
 find_container_id() {
   # Pass the anchored Docker name filter without Git Bash path rewriting.
@@ -75,7 +76,10 @@ request() {
 }
 
 # Build the exact local image that will be inspected below.
-docker build --tag "$image" .
+docker build --build-arg "GIT_SHA=$git_sha" --tag "$image" .
+
+revision="$(docker image inspect "$image" --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')"
+assert_equal "$revision" "$git_sha" 'oci-git-revision'
 
 python_version="$(docker run --rm "$image" python --version 2>&1)"
 [[ "$python_version" =~ ^Python\ 3\.11\. ]] || { echo "unexpected Python version: $python_version" >&2; exit 1; }
@@ -104,18 +108,23 @@ created_container_id="$(docker run --detach --rm --name "$container_name" \
   --env "FDS_AGENT_SERVICE_TOKEN=$agent_token" \
   --env 'FDS_BE_INTERNAL_BASE_URL=http://synthetic-be.invalid' "$image")"
 
-# Wait for Uvicorn by polling an authenticated endpoint with an invalid body.
+# Wait for the container readiness endpoint used by Compose.
 ready=false
 for _ in {1..30}; do
   sleep 1
-  if request /internal/fds/behavior-score/predict "$score_token" '{}' 2>/dev/null \
-      && [[ "$HTTP_STATUS" == 400 ]]; then
+  if [[ "$(curl --silent --output /dev/null --write-out '%{http_code}' "$base_url/health" || true)" == 200 ]]; then
     ready=true
     break
   fi
 done
 [[ "$ready" == true ]] || { echo 'Uvicorn did not become ready on port 8000' >&2; exit 1; }
 echo 'PASS uvicorn-ready'
+for _ in {1..30}; do
+  health_status="$(docker inspect "$created_container_id" --format '{{.State.Health.Status}}')"
+  [[ "$health_status" == healthy ]] && break
+  sleep 1
+done
+assert_equal "$health_status" healthy docker-healthcheck
 
 assert_equal "$(curl --silent --output /dev/null --write-out '%{http_code}' "$base_url/docs")" 200 swagger-docs
 

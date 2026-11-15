@@ -27,6 +27,7 @@ PATH = "/internal/fds/behavior-score/predict"
 TIMEOUT_SECONDS = 3
 INVESTIGATION_PATH = "/internal/fds/investigations/run"
 INVESTIGATION_TIMEOUT_SECONDS = 60
+HEALTH_PATH = "/health"
 
 
 class Features(BaseModel):
@@ -124,6 +125,11 @@ def _error(kind: str) -> JSONResponse:
     return JSONResponse(status_code=status, content={"code": code, "message": message, "data": None})
 
 
+def _valid_secret(value: str | None) -> bool:
+    """Reject absent, blank, or header-breaking service credentials."""
+    return bool(value and not value.isspace() and "\r" not in value and "\n" not in value)
+
+
 def create_app(
     scorer_factory: Callable[[], BehaviorScorer] = BehaviorScorer,
     service_token: str | None = None,
@@ -142,12 +148,22 @@ def create_app(
     outgoing_agent_token = (agent_token if agent_token is not None
                             else os.getenv("FDS_AGENT_SERVICE_TOKEN"))
     agent_be_url = be_base_url if be_base_url is not None else os.getenv("FDS_BE_INTERNAL_BASE_URL")
+    secrets_valid = all(_valid_secret(value) for value in (
+        token, incoming_agent_token, outgoing_agent_token,
+    )) and len({token, incoming_agent_token, outgoing_agent_token}) == 3
+    investigation_configured = secrets_valid and bool(agent_be_url and not agent_be_url.isspace())
     # Keep Swagger available for contract checks while leaving the alternate ReDoc UI disabled.
     app = FastAPI(docs_url="/docs", redoc_url=None, openapi_url="/openapi.json")
     try:
         scorer = scorer_factory()
     except ModelUnavailable:
         scorer = None
+
+    @app.get(HEALTH_PATH, include_in_schema=False)
+    async def health() -> JSONResponse:
+        if scorer is None or not investigation_configured:
+            return JSONResponse(status_code=503, content={"status": "unavailable"})
+        return JSONResponse(content={"status": "ok"})
 
     @app.post(
         PATH,
@@ -157,7 +173,7 @@ def create_app(
     )
     async def predict(request: Request) -> JSONResponse:
         supplied = request.headers.get("Authorization", "")
-        expected = f"Bearer {token}" if token else ""
+        expected = f"Bearer {token}" if _valid_secret(token) else ""
         if not expected or not hmac.compare_digest(supplied, expected):
             return _error("unauthorized")
         try:
@@ -193,7 +209,7 @@ def create_app(
     )
     async def investigate(request: Request) -> JSONResponse:
         supplied = request.headers.get("Authorization", "")
-        expected = f"Bearer {incoming_agent_token}" if incoming_agent_token else ""
+        expected = f"Bearer {incoming_agent_token}" if _valid_secret(incoming_agent_token) else ""
         if not expected or not hmac.compare_digest(supplied, expected):
             return JSONResponse(status_code=401, content={"code": "INVESTIGATION_UNAUTHORIZED",
                 "message": "인증할 수 없습니다.", "data": None})
@@ -202,9 +218,7 @@ def create_app(
         except (ValueError, ValidationError, UnicodeError):
             return JSONResponse(status_code=400, content={"code": "INVESTIGATION_INVALID_REQUEST",
                 "message": "조사 입력을 확인할 수 없습니다.", "data": None})
-        if (not outgoing_agent_token or not agent_be_url or
-                outgoing_agent_token in (token, incoming_agent_token) or
-                incoming_agent_token == token):
+        if not investigation_configured:
             return JSONResponse(status_code=503, content={"code": "INVESTIGATION_UNAVAILABLE",
                 "message": "조사 서비스를 사용할 수 없습니다.", "data": None})
         try:

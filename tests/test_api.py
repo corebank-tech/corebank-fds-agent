@@ -3,7 +3,7 @@ import unittest
 
 from fastapi.testclient import TestClient
 
-from fds_agent.api import PATH, create_app
+from fds_agent.api import HEALTH_PATH, PATH, create_app
 from fds_agent.inference import InferenceFailed, ModelCorrupt, ModelMissing
 
 
@@ -51,6 +51,29 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.client.post(PATH, headers=AUTH, json=nullable).status_code, 200)
         one_return = {**REQUEST, "features": {**REQUEST["features"], "backCount": 1}}
         self.assertEqual(self.client.post(PATH, headers=AUTH, json=one_return).status_code, 200)
+
+    def test_health_requires_model_and_three_distinct_valid_tokens(self):
+        healthy = TestClient(create_app(
+            service_token=TOKEN,
+            investigation_token="test-only-investigation-token",
+            agent_token="test-only-agent-token",
+            be_base_url="http://corebank-server:8080",
+        ))
+        self.assertEqual(healthy.get(HEALTH_PATH).status_code, 200)
+        for values in (
+            {"investigation_token": TOKEN, "agent_token": "agent", "be_base_url": "http://be"},
+            {"investigation_token": "investigation", "agent_token": "agent", "be_base_url": ""},
+            {"investigation_token": "investigation\n", "agent_token": "agent", "be_base_url": "http://be"},
+            {"investigation_token": "investigation", "agent_token": "   ", "be_base_url": "http://be"},
+        ):
+            with self.subTest(values=values):
+                unavailable = TestClient(create_app(service_token=TOKEN, **values))
+                self.assertEqual(unavailable.get(HEALTH_PATH).status_code, 503)
+
+    def test_header_breaking_score_token_is_rejected(self):
+        invalid = TestClient(create_app(service_token="score\nsecret"))
+        response = invalid.post(PATH, headers=AUTH, json=REQUEST)
+        self.assert_error(response, 401, "SCORE_UNAUTHORIZED")
 
     def test_authentication_precedes_input_validation(self):
         for headers in ({}, {"Authorization": "Bearer wrong"},
