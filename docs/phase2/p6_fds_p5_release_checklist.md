@@ -6,7 +6,7 @@
 - [ ] 최종 전체 Git SHA와 로컬 전체 테스트 결과 확인
 - [ ] 이미지 build·`pip check`·모델/피처 SHA·OCI revision 확인
 - [ ] Registry repository와 push 권한 확인
-- [ ] `/home/ubuntu/corebank/docker-compose.yml` 및 비공개 env file 백업
+- [ ] BE와 Agent의 Compose 파일 및 비공개 env file을 각각 백업
 - [ ] `docker inspect corebank-server --format '{{range .Config.Env}}{{println .}}{{end}}' | grep '^SPRING_PROFILES_ACTIVE='`로 현재 프로필 기록
 - [ ] 현재 값이 `prod,qa-seed`이면 변경안에도 그대로 유지
 - [ ] 세 운영 토큰이 서로 다르고 CR/LF가 없는지 비밀 저장소에서 확인
@@ -21,34 +21,37 @@
 
 ## O1 배포
 
-- [ ] [Compose 변경안](../../deploy/o1/docker-compose.fds-agent.yml)을 기존 Compose와 병합 검토
-- [ ] Agent에 `ports`가 없고 `corebank-net`에만 연결
-- [ ] 비공개 env file 권한이 최소 권한인지 확인
-- [ ] `docker compose config`에서 SHA tag·profile·세 URL 확인
+- [ ] [Agent Compose](../../deploy/o1/docker-compose.fds-agent.yml)가 독립 프로젝트인지 확인
+- [ ] BE Compose에서 Agent 서비스 정의와 `depends_on`이 없는지 확인
+- [ ] `corebank-fds-shared` external network를 한 번 생성
+- [ ] BE와 Agent가 공용 network에 각각 연결되고 Agent에 `ports`가 없는지 확인
+- [ ] 각 프로젝트 비공개 env file 권한이 최소 권한인지 확인
+- [ ] 양쪽 `docker compose config`에서 SHA tag·profile·세 URL 확인
 
 ```bash
 export FDS_AGENT_IMAGE='<REGISTRY>/<NAMESPACE>/corebank-fds-agent'
 export FDS_AGENT_TAG='<FULL_VERIFIED_GIT_SHA>'
 export FDS_AGENT_ENV_FILE='<PRIVATE_AGENT_ENV_FILE>'
-export COREBANK_ENV_FILE='<PRIVATE_COREBANK_ENV_FILE>'
-export SPRING_PROFILES_ACTIVE='<CURRENT_O1_PROFILE>'
-docker compose \
-  -f /home/ubuntu/corebank/docker-compose.yml \
-  -f /home/ubuntu/corebank/docker-compose.fds-agent.yml \
-  config --quiet
+docker network inspect corebank-fds-shared >/dev/null 2>&1 || \
+  docker network create corebank-fds-shared
+
+cd /home/ubuntu/corebank-fds-agent
+docker compose -f deploy/o1/docker-compose.fds-agent.yml config --quiet
+docker compose -f deploy/o1/docker-compose.fds-agent.yml pull corebank-fds-agent
+docker compose -f deploy/o1/docker-compose.fds-agent.yml up -d corebank-fds-agent
 ```
 
-변경안은 기존 Compose에 병합하는 override이므로 단독으로 `config`하지 않는다. 실제 두 번째 파일 경로는 P5가 O1 배치 위치를 확인해 바꾼다.
-- [ ] `docker compose pull corebank-fds-agent`
-- [ ] `docker compose up -d corebank-fds-agent`
-- [ ] Agent가 healthy인 뒤 `docker compose up -d corebank-server`
+BE는 BE 저장소에서 `docker-compose.yml`과 `docker-compose.fds.yml`만 병합한다. Agent Compose를 BE 명령에
+추가하지 않는다. 실제 배치 경로는 P5가 O1에서 확인한다.
+- [ ] Agent 프로젝트에서 `docker compose pull`과 `up -d` 실행
+- [ ] BE 프로젝트는 Agent와 독립적으로 기동되는지 확인
 - [ ] 컨테이너 내부에서 `http://corebank-fds-agent:8000/health` 200 확인
 - [ ] 점수·조사·Tool·callback 스모크 테스트
 - [ ] 조사 `PENDING → RUNNING → COMPLETED`, snapshot·보고서 저장 확인
 
 ## 외부 차단·로그 보안
 
-- [ ] `docker compose port corebank-fds-agent 8000`이 빈 결과
+- [ ] Agent 프로젝트에서 `docker compose port corebank-fds-agent 8000`이 빈 결과
 - [ ] 외부에서 Agent API, `/docs`, `/openapi.json`, `/health` 접근 실패
 - [ ] reverse proxy에 `/internal/fds/**`, Agent Swagger 경로가 없음
 - [ ] Python·Uvicorn·BE·proxy 로그에서 토큰, `Authorization`, 원문 계좌, 전체 본문, `Traceback` 검색 결과 없음
@@ -73,10 +76,10 @@ vmstat 1 60
 
 ## 롤백
 
-- [ ] `docker compose stop corebank-fds-agent`
-- [ ] 백업한 Compose·env file과 이전 image tag 복원
-- [ ] `docker compose config` 재검증
-- [ ] `docker compose up -d corebank-server`
+- [ ] Agent 프로젝트에서 `docker compose stop corebank-fds-agent`
+- [ ] Agent의 이전 Compose·env file과 이전 image tag 복원
+- [ ] Agent 프로젝트 `docker compose config` 재검증 후 이전 이미지 기동
+- [ ] BE 프로젝트와 기존 DB·Redis 컨테이너가 계속 실행 중인지 확인
 - [ ] Spring health와 HELD 사건 상태 확인
 - [ ] PENDING/RUNNING 작업이 임대 만료 후 재선점되는지 확인
 - [ ] 승인·거절·원장 변경이 자동 발생하지 않았는지 확인

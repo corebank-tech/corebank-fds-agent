@@ -178,6 +178,20 @@ docker image inspect "corebank-fds-agent:$RELEASE_SHA" \
 
 세 토큰과 `FDS_BE_INTERNAL_BASE_URL`이 유효하면 내부 readiness endpoint `GET /health`가 200을 반환한다. 모델 또는 설정이 준비되지 않으면 503이다. Compose에서는 Agent의 8000번 포트를 호스트에 공개하지 않는다. 이슈 #13의 Compose·Registry·O1 절차는 [통합·릴리즈 준비 문서](docs/phase2/p6_fds_issue13_delivery.md)와 [P5 체크리스트](docs/phase2/p6_fds_p5_release_checklist.md)를 따른다.
 
+Agent는 `corebank-server`와 별도의 Compose 프로젝트로 실행한다. 최초 한 번 공용 external network를 만들고,
+Git에서 제외된 `.env.fds-agent`에 서로 다른 세 토큰을 설정한다.
+
+```bash
+docker network inspect corebank-fds-shared >/dev/null 2>&1 || \
+  docker network create corebank-fds-shared
+cp .env.fds-agent.example .env.fds-agent
+docker compose up -d --build
+docker compose ps
+```
+
+BE는 별도 프로젝트에서 같은 `corebank-fds-shared`에 연결한다. 두 프로젝트를 Compose 파일 병합으로 실행하지
+않으며, Agent를 중지해도 BE·MySQL·Redis 컨테이너는 유지된다.
+
 2026-11-10 검증 이미지 크기는 `804,037,854`바이트였다. 컨테이너 내부 `pip check`와 고정 C01 점수 `0.008967091329395771` 검증이 통과했다.
 
 이미지 안의 해시는 다음 명령으로 설정값과 직접 비교할 수 있다.

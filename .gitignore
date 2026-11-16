@@ -151,6 +151,8 @@ activemq-data/
 
 # Environments
 .env
+.env.*
+!.env.fds-agent.example
 .envrc
 .venv
 env/

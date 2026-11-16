@@ -29,6 +29,28 @@ export FDS_BE_INTERNAL_BASE_URL='http://corebank-server:8080'
 
 발표 VM에서는 Git 저장소 밖의 비공개 `env_file`을 BE와 Agent 컨테이너에 읽기 전용으로 주입한다. 실제 값을 문서·Git·Compose YAML·명령 이력·로그에 쓰지 않는다. 값을 바꾸면 `docker compose up -d --force-recreate <service>`로 컨테이너를 재생성한다. `docker restart`는 컨테이너 환경변수를 갱신하지 않는다.
 
+## 2.1 독립 Compose 프로젝트와 공용 네트워크
+
+BE와 Agent는 서로 다른 Compose 프로젝트로 실행한다. BE 프로젝트는 Spring Boot·MySQL·Redis를 관리하고,
+Agent 프로젝트는 Python 컨테이너만 관리한다. 두 프로젝트를 한 번의 `docker compose -f ... -f ...` 명령으로
+병합하지 않는다.
+
+```bash
+docker network inspect corebank-fds-shared >/dev/null 2>&1 || \
+  docker network create corebank-fds-shared
+
+cd /path/to/corebank-server
+docker compose -f docker-compose.yml -f docker-compose.fds.yml up -d
+
+cd /path/to/corebank-fds-agent
+docker compose up -d --build
+```
+
+두 Compose 파일은 이름이 고정된 external network `corebank-fds-shared`에 각각
+`corebank-server`, `corebank-fds-agent` DNS alias를 등록한다. BE의 기존 DB용 `corebank-net`은 그대로
+유지한다. 독립 프로젝트 사이에는 `depends_on`을 사용할 수 없으므로 어느 한쪽이 먼저 기동돼도 상대 서비스의
+일시적 부재를 장애 계약에 따라 처리해야 한다.
+
 ## 3. 설치·기동·확인·종료
 
 ```bash
@@ -96,18 +118,19 @@ Python은 자동 재시도하지 않고 조사 작업·점수·보고서를 로�
   --log-path '.tmp/o1-agent.log;.tmp/o1-be.log;.tmp/o1-proxy.log'
 ```
 
-Compose 환경에서는 서비스 로그를 먼저 저장한다.
+Compose 환경에서는 독립 프로젝트별 로그를 각각 저장한다.
 
 ```bash
-docker compose logs --no-color corebank-fds-agent corebank-server >.tmp/o1-compose.log 2>&1
-./scripts/verify_a3_o1.sh --log-path '.tmp/o1-compose.log'
+docker compose -p corebank-fds-agent logs --no-color corebank-fds-agent >.tmp/o1-agent.log 2>&1
+docker compose -p corebank-server logs --no-color corebank-server >.tmp/o1-be.log 2>&1
+./scripts/verify_a3_o1.sh --log-path '.tmp/o1-agent.log;.tmp/o1-be.log'
 ```
 
 Nginx 등 리버스 프록시의 access/error 로그도 `--log-path`로 전달한다. 토큰, 원문 계좌번호, 요청 전체 본문, 보고서 자유 텍스트와 내부 스택 추적이 발견되면 실패다. 로그 파일을 전달하지 않으면 검사는 `SKIPPED`다.
 
 ## 8. 내부 네트워크 노출 검증
 
-BE와 Agent는 Compose 사설 브리지에서 서비스 이름으로 통신하고 직접 포트를 호스트에 공개하지 않는다. 외부 프록시는 `/internal/fds/**`와 `/api/v1/internal/fds/**`를 라우팅하지 않아야 한다.
+BE와 Agent는 서로 독립된 Compose 프로젝트에서 실행하고 공용 external bridge `corebank-fds-shared`를 통해 서비스 이름으로 통신한다. 직접 포트를 호스트에 공개하지 않는다. 외부 프록시는 `/internal/fds/**`와 `/api/v1/internal/fds/**`를 라우팅하지 않아야 한다.
 
 ```bash
 ./scripts/verify_a3_o1.sh \
@@ -154,4 +177,4 @@ docker rm --force corebank-fds-agent-local
 
 2026-11-10 로컬 빌드와 자동 검증이 성공했다. 최종 이미지의 Python은 3.11.18이고 컨테이너 UID는 10001이었다. `pip check`, XGBoost 3.2.0 import, 모델 버전 `p6-scale-50k-expanded-v1`, 피처 버전 `p6-behavior-v1`, 두 SHA-256과 고정 C01 점수 `0.008967091329395771` 검증이 통과했다. 두 API의 Swagger 요청·응답 계약과 인증 분리도 확인했다. CPU 전용 최종 이미지 크기는 804,037,854바이트이며 주요 애플리케이션 의존성 레이어는 약 476MB다.
 
-Registry push, EC2 배포, `corebank-server` Compose 서비스·사설 네트워크·프록시 연결은 이 이미지 검증의 범위 밖이며 B4 완료 후 수행한다.
+Registry push, EC2 배포, `corebank-server`의 external network 연결·프록시 연결은 이 이미지 검증의 범위 밖이며 B4 완료 후 수행한다.

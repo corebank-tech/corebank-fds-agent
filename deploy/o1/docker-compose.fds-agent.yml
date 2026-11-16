@@ -1,18 +1,6 @@
-services:
-  corebank-server:
-    env_file:
-      - ${COREBANK_ENV_FILE:?confirm the private O1 env file path}
-    environment:
-      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:?preserve the currently deployed O1 profile}
-      APP_FDS_POLICY_ENABLED: "true"
-      APP_FDS_SCORE_ENABLED: "true"
-      APP_FDS_SCORE_BASE_URL: http://corebank-fds-agent:8000
-      APP_FDS_INVESTIGATION_ENABLED: "true"
-      APP_FDS_INVESTIGATION_BASE_URL: http://corebank-fds-agent:8000
-    depends_on:
-      corebank-fds-agent:
-        condition: service_healthy
+name: corebank-fds-agent
 
+services:
   corebank-fds-agent:
     image: ${FDS_AGENT_IMAGE:?confirm the Registry repository}:${FDS_AGENT_TAG:?use the full verified Git SHA}
     restart: unless-stopped
@@ -29,5 +17,12 @@ services:
       retries: 3
       start_period: 20s
     networks:
-      - corebank-net
+      corebank-fds-shared:
+        aliases:
+          - corebank-fds-agent
+
+networks:
+  corebank-fds-shared:
+    external: true
+    name: corebank-fds-shared
 

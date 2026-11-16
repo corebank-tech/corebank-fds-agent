@@ -7,7 +7,7 @@
 | A3 리뷰 결함과 회귀 | A2·A3 테스트와 Docker 검증 스크립트 존재 | `corebank-fds-agent` 코드·테스트 | 전체 테스트, 이미지 검증 | 가능 | 불필요 |
 | 세 토큰 분리 | Python과 BE가 세 환경변수를 사용 | 양쪽 Compose·API 테스트 | 교차 사용 401, 설정 오류 health 503 | 가능 | 재확인 |
 | Agent healthcheck | `/health`와 이미지 healthcheck 추가 | `fds_agent/api.py`, `Dockerfile` | 정상 200, 설정·모델 오류 503 | 가능 | 필요 |
-| BE↔Agent 사설 통신 | 로컬 Compose 변경 준비 | `corebank-server/docker-compose.yml` | Compose DNS와 실제 HTTP 흐름 | 가능 | 필요 |
+| BE↔Agent 사설 통신 | 독립 Compose와 공용 external network 구성 | 양쪽 Compose | Compose DNS와 실제 HTTP 흐름 | 가능 | 필요 |
 | 점수·조사 통합 | 양쪽 클라이언트·API 구현 완료 | 양쪽 테스트·Compose | 점수 저장, Tool·callback, 상태 전이 | 환경 의존 | 필요 |
 | 장애·멱등성 | 단위·계약 테스트 존재 | 양쪽 테스트 | 타임아웃, 세대, 멱등 키, 충돌 테스트 | 가능 | 재기동 실측 필요 |
 | 재현 이미지 | 고정 Python·base digest·lock·비루트 | `Dockerfile`, 검증 스크립트 | build, `pip check`, 해시, history | 가능 | digest 재확인 |
@@ -78,7 +78,8 @@ docker image inspect "$AGENT_IMAGE:$RELEASE_SHA" --format '{{json .RepoDigests}}
 ## O1 확인된 값과 미확정 값
 
 - 기존 EC2 Compose 문서 경로: `/home/ubuntu/corebank/docker-compose.yml`
-- 기존 network 이름: `corebank-net`
+- BE 내부 network 이름: `corebank-net`
+- BE↔Agent 공용 external network 이름: `corebank-fds-shared`
 - 팀 QA 프로필 계약: `prod,qa-seed`
 - 현재 실행 중인 O1 프로필: **P5가 배포 직전 컨테이너 inspect로 확인**
 - Agent Registry repository·env file 실제 경로·프록시 구성: **문서에서 확인되지 않아 P5 확인 필요**
@@ -92,9 +93,13 @@ docker image inspect "$AGENT_IMAGE:$RELEASE_SHA" --format '{{json .RepoDigests}}
 - **외부 정보 또는 권한 필요:** Registry 주소/권한, O1 env file 경로, 현재 프로필, 실제 reverse proxy 설정.
 - **미완료로 유지:** Registry push, O1 Compose 적용, 실제 O1 롤백과 EC2 공동 운영/분리 최종 결정.
 
+BE와 Agent는 독립 Compose 프로젝트로 배포한다. Agent 저장소의 Compose는 Python 컨테이너만 소유하며,
+BE 저장소의 FDS override는 `corebank-server`를 `corebank-fds-shared`에 추가 연결할 뿐 Agent 컨테이너를
+생성하지 않는다. 두 프로젝트의 중지·삭제 명령은 상대 프로젝트의 컨테이너에 영향을 주지 않는다.
+
 ## 2026-11-15 로컬 Compose 검증 결과
 
-- `corebank-server`와 `corebank-fds-agent`를 기존 `corebank-net`에 연결했고, Agent는 호스트 포트를 공개하지 않은 채 `healthy`가 되었다.
+- 당시 통합 검증은 두 서비스를 같은 `corebank-net`에 연결해 수행했다. 이후 배포 구성은 독립 Compose 프로젝트와 `corebank-fds-shared` external network로 분리했으며, Agent의 호스트 포트 비공개 계약은 유지한다.
 - BE 컨테이너에서 `http://corebank-fds-agent:8000/health`를 호출해 서비스 이름 DNS와 사설 HTTP 통신을 확인했다.
 - `prod,qa-seed`로 기동해 기존 프로필을 유지했다. 이 값은 로컬 검증값이며 O1의 현재 값은 배포 직전 P5가 다시 확인한다.
 - QA seed의 실제 조사 작업이 `PENDING → RUNNING → COMPLETED`로 전이됐고, 거래 이력 6건, 수취인 snapshot 1건과 보고서 1건이 저장됐다.
