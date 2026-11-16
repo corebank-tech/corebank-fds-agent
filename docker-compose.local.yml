@@ -1,0 +1,6 @@
+services:
+  corebank-fds-agent:
+    environment:
+      FDS_BE_INTERNAL_BASE_URL: http://host.docker.internal:8080
+    ports:
+      - "127.0.0.1:8000:8000"

@@ -192,6 +192,18 @@ docker compose ps
 BE는 별도 프로젝트에서 같은 `corebank-fds-shared`에 연결한다. 두 프로젝트를 Compose 파일 병합으로 실행하지
 않으며, Agent를 중지해도 BE·MySQL·Redis 컨테이너는 유지된다.
 
+IntelliJ에서 BE를 8080 포트로 실행하고 Agent만 Docker로 실행할 때는 로컬 override를 함께 사용한다.
+이 구성은 Agent 포트를 loopback에만 공개하고 컨테이너에서 호스트 BE를 호출한다.
+
+```bash
+export FDS_AGENT_ENV_FILE="$HOME/corebank-secrets/.env.fds-agent"
+docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+curl http://127.0.0.1:8000/health
+```
+
+이때 IntelliJ BE의 점수·조사 base URL은 모두 `http://127.0.0.1:8000`으로 설정한다. 최종 Compose 통합
+검증에서는 `docker-compose.local.yml`을 사용하지 않는다.
+
 2026-11-10 검증 이미지 크기는 `804,037,854`바이트였다. 컨테이너 내부 `pip check`와 고정 C01 점수 `0.008967091329395771` 검증이 통과했다.
 
 이미지 안의 해시는 다음 명령으로 설정값과 직접 비교할 수 있다.

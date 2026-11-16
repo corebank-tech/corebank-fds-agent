@@ -53,6 +53,28 @@ docker compose up -d --build
 
 ## 3. 설치·기동·확인·종료
 
+### 3.1 IntelliJ BE와 Docker Agent
+
+로컬에서 Spring Boot를 IntelliJ로 실행하고 Agent만 Docker로 실행할 때는 로컬 override를 병합한다.
+
+```bash
+export FDS_AGENT_ENV_FILE="$HOME/corebank-secrets/.env.fds-agent"
+docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+curl http://127.0.0.1:8000/health
+```
+
+로컬 override는 Agent의 `FDS_BE_INTERNAL_BASE_URL`을 `http://host.docker.internal:8080`으로 바꾸고
+`127.0.0.1:8000`만 호스트에 공개한다. IntelliJ BE에는 다음 값을 설정한다.
+
+```text
+APP_FDS_SCORE_BASE_URL=http://127.0.0.1:8000
+APP_FDS_INVESTIGATION_BASE_URL=http://127.0.0.1:8000
+```
+
+O1 및 두 서비스 Compose 통합에서는 로컬 override를 사용하지 않으며 Agent 포트를 호스트에 공개하지 않는다.
+
+### 3.2 Python 프로세스 직접 실행
+
 ```bash
 .venv/Scripts/python.exe -m pip install -r requirements-api.txt
 .venv/Scripts/python.exe -m uvicorn fds_agent.api:app --host 127.0.0.1 --port 8000 --log-level info
